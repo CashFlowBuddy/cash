@@ -1,56 +1,46 @@
-# syntax=docker.io/docker/dockerfile:1
-
-FROM node:20-alpine AS base
-FROM base AS deps
+FROM node:20-alpine AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-# Install dependencies based on the preferred package manager
-COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
-RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+COPY package.json pnpm-lock.yaml .npmrc* ./
+RUN corepack enable pnpm \
+  && pnpm install --frozen-lockfile
 
-FROM base AS builder
+FROM node:20-alpine AS builder
+RUN apk add --no-cache libc6-compat
 WORKDIR /app
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN \
-  if [ -f yarn.lock ]; then yarn prisma generate; \
-  elif [ -f package-lock.json ]; then npx prisma generate; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm exec prisma generate; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN corepack enable pnpm \
+  && pnpm exec prisma generate
 
-RUN \
-  if [ -f yarn.lock ]; then yarn run build; \
-  elif [ -f package-lock.json ]; then npm run build; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm run build; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN corepack enable pnpm \
+  && pnpm run build
 
-FROM base AS runner
+FROM node:20-alpine AS runner
 WORKDIR /app
-
 ENV NODE_ENV=production
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+RUN addgroup --system --gid 1001 nodejs \
+  && adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
-
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 USER nextjs
-
 EXPOSE 3000
-
 ENV PORT=3000
-
 ENV HOSTNAME="0.0.0.0"
 CMD ["node", "server.js"]
+
+FROM deps AS migrator
+WORKDIR /app
+
+COPY . .
+RUN chmod +x ./scripts/prisma-push.sh
+
+ENV NODE_ENV=production
+CMD ["sh", "./scripts/prisma-push.sh"]
