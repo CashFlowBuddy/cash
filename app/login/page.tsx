@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { signIn, signUp } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { redirect } from "next/navigation";
 
 export default function LoginPage() {
@@ -14,8 +14,8 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      // BetterAuth email/password sign-in
-      await signIn.email({ email, password, callbackURL: "/private" });
+      const {data, error} = await authClient.signIn.email({ email, password, callbackURL: "/private" });
+      if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "Sign in failed");
     } finally {
@@ -27,7 +27,8 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      await signIn.social({ provider: "github", callbackURL: "/private" });
+      const {data, error} = await authClient.signIn.social({ provider: "github", callbackURL: "/private" });
+      if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "GitHub sign in failed");
       setLoading(false);

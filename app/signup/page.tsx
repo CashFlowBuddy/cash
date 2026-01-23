@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { signUp, signIn } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 
 
 export default function RegisterPage() {
@@ -16,7 +16,8 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      await signUp.email({ name, email, password, callbackURL: "/private" });
+      const { data, error } = await authClient.signUp.email({ name, email, password, callbackURL: "/private" });
+      if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "Registration failed");
     } finally {
@@ -28,7 +29,8 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      await signIn.social({ provider: "github", callbackURL: "/private" });
+      const { data, error } = await authClient.signIn.social({ provider: "github", callbackURL: "/private" });
+      if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "GitHub signup failed");
       setLoading(false);
