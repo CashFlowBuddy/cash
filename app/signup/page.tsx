@@ -77,6 +77,9 @@ export default function RegisterPage() {
             {loading ? "Creating…" : "Create account"}
           </button>
         </form>
+        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+          Already have an account? <Link className="underline" href="/login">Sign in</Link>
+        </p>
         <div className="mt-4 flex items-center">
           <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
           <span className="mx-3 text-xs text-zinc-500 dark:text-zinc-400">OR</span>
@@ -89,9 +92,6 @@ export default function RegisterPage() {
         >
           {loading ? "Redirecting…" : "Continue with GitHub"}
         </button>
-        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-          Already have an account? <Link className="underline" href="/login">Sign in</Link>
-        </p>
       </div>
     </div>
   );
