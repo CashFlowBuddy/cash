@@ -69,7 +69,7 @@ export default function LoginPage() {
           </button>
         </form>
         <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-          New here? <a className="underline" href="/register">Create an account</a>
+          New here? <a className="underline" href="/signup">Create an account</a>
         </p>
         <div className="mt-4 flex items-center">
           <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />

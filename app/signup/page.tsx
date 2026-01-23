@@ -5,6 +5,7 @@ import { signUp, signIn } from "@/lib/auth-client";
 
 
 export default function RegisterPage() {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,7 +16,7 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      await signUp.email({ name: "asd", email, password, callbackURL: "/private" });
+      await signUp.email({ name, email, password, callbackURL: "/private" });
     } catch (err: any) {
       setError(err?.message ?? "Registration failed");
     } finally {
@@ -44,6 +45,14 @@ export default function RegisterPage() {
           <div className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</div>
         )}
         <form className="space-y-3" onSubmit={handleRegister}>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Name"
+            className="w-full rounded-md border px-3 py-2 bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-black dark:text-zinc-50"
+            required
+          />
           <input
             type="email"
             value={email}
