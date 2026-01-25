@@ -8,7 +8,6 @@ services:
     ports:
       - "3000:3000"
     environment:
-      NODE_ENV: production
       PORT: 3000
       HOSTNAME: 0.0.0.0
       DATABASE_URL: ${DATABASE_URL:-mysql://cash:cash_password@db:3306/cash}
@@ -27,7 +26,6 @@ services:
       target: migrator
     restart: "no"
     environment:
-      NODE_ENV: production
       DATABASE_URL: ${DATABASE_URL:-mysql://cash:cash_password@db:3306/cash}
       PRISMA_ACCEPT_DATA_LOSS: ${PRISMA_ACCEPT_DATA_LOSS:-0}
     depends_on:

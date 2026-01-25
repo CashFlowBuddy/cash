@@ -14,7 +14,9 @@ export const auth = betterAuth({
     ...(process.env.NODE_ENV === "development" ? [
         "exp://",
         "exp://**",
-        "exp://196.168.*.*:*/**"
+        "exp://196.168.*.*:*/**",
+        "exp://192.168.*.*:*/**"
+
       ]
       : []),
   ],
