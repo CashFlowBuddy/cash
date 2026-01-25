@@ -11,14 +11,10 @@ const prisma = new PrismaClient({ adapter });
 export const auth = betterAuth({
   trustedOrigins: [
     "myapp://",
-    ...(process.env.NODE_ENV === "development" ? [
-        "exp://",
-        "exp://**",
-        "exp://196.168.*.*:*/**",
-        "exp://192.168.*.*:*/**"
-
-      ]
-      : []),
+    "exp://",
+    "exp://**",
+    "exp://196.168.*.*:*/**",
+    "exp://192.168.*.*:*/**"
   ],
   database: prismaAdapter(prisma, {
     provider: "mysql",
