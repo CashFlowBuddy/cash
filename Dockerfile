@@ -14,9 +14,6 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 RUN corepack enable pnpm \
-  && pnpm exec prisma generate
-
-RUN corepack enable pnpm \
   && pnpm run build
 
 FROM node:20-alpine AS runner
@@ -35,12 +32,3 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 CMD ["node", "server.js"]
-
-FROM deps AS migrator
-WORKDIR /app
-
-COPY . .
-RUN chmod +x ./scripts/prisma-push.sh
-
-ENV NODE_ENV=production
-CMD ["sh", "./scripts/prisma-push.sh"]
