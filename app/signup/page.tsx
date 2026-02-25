@@ -16,7 +16,7 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error } = await authClient.signUp.email({ name, email, password, callbackURL: process.env.NEXT_PUBLIC_URL + "/private" });
+      const { data, error } = await authClient.signUp.email({ name, email, password, callbackURL: "/private" });
       if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "Registration failed");
@@ -29,7 +29,7 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error } = await authClient.signIn.social({ provider: "github", callbackURL: process.env.NEXT_PUBLIC_URL + "/private" });
+      const { data, error } = await authClient.signIn.social({ provider: "github", callbackURL: "/private" });
       if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "GitHub signup failed");
