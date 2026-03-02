@@ -1,0 +1,248 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import {
+  Search,
+  Menu,
+  Plus,
+  Heart,
+  MessageCircle,
+  Package,
+  User,
+  LogOut,
+  ShieldCheck,
+  Store,
+  Sun,
+} from "lucide-react";
+import { useTheme } from "next-themes";
+import { ModeToggle } from "./theme-toggle";
+
+function SearchBar() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get("search") ?? "");
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+  }
+
+  return (
+    <form onSubmit={handleSearch} className="relative flex-1 max-w-md">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <Input
+        placeholder="Search listings..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        className="pl-9 h-9"
+      />
+    </form>
+  );
+}
+
+export function Navbar() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
+  const [open, setOpen] = useState(false);
+
+  const isAuth = !!user;
+
+  const navLinks = [
+    { href: "/", label: "Browse", icon: Search },
+    ...(isAuth
+      ? [
+          { href: "/listings/new", label: "Sell", icon: Plus },
+          { href: "/my-listings", label: "My Listings", icon: Package },
+          { href: "/chat", label: "Chat", icon: MessageCircle },
+        ]
+      : []),
+  ];
+
+  async function handleSignOut() {
+    await authClient.signOut();
+    router.push("/login");
+  }
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
+        <Link href="/" className="flex items-center gap-1 font-bold text-lg shrink-0 h-14">
+          <Store className="size-5 text-primary" />
+          <span className="text-primary">CashFlowBuddy</span>
+        </Link>
+
+        <div className="hidden md:flex flex-1 justify-center">
+          <Suspense>
+            <SearchBar />
+          </Suspense>
+        </div>
+
+        <nav className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => (
+            <Button
+            key={link.href}
+            variant={pathname === link.href ? "secondary" : "ghost"}
+            size="sm"
+            asChild
+            >
+              <Link href={link.href}>
+                <link.icon className="size-4" />
+                <span className="hidden lg:inline">{link.label}</span>
+              </Link>
+            </Button>
+          ))}
+          <ModeToggle />
+        </nav>
+
+        <div className="hidden md:flex items-center gap-2">
+          {isAuth ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  <Avatar className="size-8">
+                    <AvatarImage src={user.image ?? undefined} alt={user.name} />
+                    <AvatarFallback>
+                      {user.name?.charAt(0)?.toUpperCase() ?? "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <div className="px-2 py-1.5 text-sm">
+                  <p className="font-medium">{user.name}</p>
+                  <p className="text-muted-foreground text-xs truncate">
+                    {user.email}
+                  </p>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">
+                    <User className="size-4 mr-2" />
+                    Profile
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
+                  <LogOut className="size-4 mr-2" />
+                  Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/login">Log in</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link href="/signup">Sign up</Link>
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <div className="flex md:hidden items-center gap-2 ml-auto">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-72">
+              <SheetTitle className="sr-only">Navigation</SheetTitle>
+              <div className="flex flex-col gap-4 mt-15 px-4">  
+                <Suspense>
+                  <SearchBar />
+                </Suspense>
+
+                <nav className="flex flex-col gap-1">
+                  <ModeToggle />
+                  {navLinks.map((link) => (
+                    <Button
+                      key={link.href}
+                      variant={pathname === link.href ? "secondary" : "ghost"}
+                      className="justify-start"
+                      asChild
+                      onClick={() => setOpen(false)}
+                    >
+                      <Link href={link.href}>
+                        <link.icon className="size-4 mr-2" />
+                        {link.label}
+                      </Link>
+                    </Button>
+                  ))}
+                </nav>
+
+                {isAuth ? (
+                  <>
+                    <div className="border-t pt-4">
+                      <div className="flex items-center gap-3 mb-3 px-2">
+                        <Avatar className="size-9">
+                          <AvatarImage src={user.image ?? undefined} />
+                          <AvatarFallback>
+                            {user.name?.charAt(0)?.toUpperCase() ?? "U"}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="text-sm">
+                          <p className="font-medium">{user.name}</p>
+                          <p className="text-muted-foreground text-xs truncate">
+                            {user.email}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        className="justify-start w-full"
+                        asChild
+                        onClick={() => setOpen(false)}
+                      >
+                        <Link href="/profile">
+                          <User className="size-4 mr-2" />
+                          Profile
+                        </Link>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="justify-start w-full text-destructive"
+                        onClick={() => {
+                          setOpen(false);
+                          handleSignOut();
+                        }}
+                      >
+                        <LogOut className="size-4 mr-2" />
+                        Sign Out
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col gap-2 border-t pt-4">
+                    <Button asChild onClick={() => setOpen(false)}>
+                      <Link href="/login">Log in</Link>
+                    </Button>
+                    <Button variant="outline" asChild onClick={() => setOpen(false)}>
+                      <Link href="/signup">Sign up</Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+}
