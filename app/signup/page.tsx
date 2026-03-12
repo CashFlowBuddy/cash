@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { signUp, signIn } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 
 
 export default function RegisterPage() {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,7 +16,8 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      await signUp.email({ name: "asd", email, password, callbackURL: "/private" });
+      const { data, error } = await authClient.signUp.email({ name, email, password, callbackURL: "/private" });
+      if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "Registration failed");
     } finally {
@@ -27,7 +29,8 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      await signIn.social({ provider: "github", callbackURL: "/private" });
+      const { data, error } = await authClient.signIn.social({ provider: "github", callbackURL: "/private" });
+      if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "GitHub signup failed");
       setLoading(false);
@@ -44,6 +47,14 @@ export default function RegisterPage() {
           <div className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</div>
         )}
         <form className="space-y-3" onSubmit={handleRegister}>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Name"
+            className="w-full rounded-md border px-3 py-2 bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-black dark:text-zinc-50"
+            required
+          />
           <input
             type="email"
             value={email}
@@ -68,6 +79,9 @@ export default function RegisterPage() {
             {loading ? "Creating…" : "Create account"}
           </button>
         </form>
+        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+          Already have an account? <Link className="underline" href="/login">Sign in</Link>
+        </p>
         <div className="mt-4 flex items-center">
           <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
           <span className="mx-3 text-xs text-zinc-500 dark:text-zinc-400">OR</span>
@@ -80,9 +94,6 @@ export default function RegisterPage() {
         >
           {loading ? "Redirecting…" : "Continue with GitHub"}
         </button>
-        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-          Already have an account? <Link className="underline" href="/login">Sign in</Link>
-        </p>
       </div>
     </div>
   );

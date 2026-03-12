@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
-import { signIn, signUp } from "@/lib/auth-client";
-import { redirect } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -14,8 +16,9 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      // BetterAuth email/password sign-in
-      await signIn.email({ email, password, callbackURL: "/private" });
+      const {data, error} = await authClient.signIn.email({ email, password, callbackURL: "/private" });
+      if (error) throw error;
+      router.replace("/private");
     } catch (err: any) {
       setError(err?.message ?? "Sign in failed");
     } finally {
@@ -27,7 +30,8 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      await signIn.social({ provider: "github", callbackURL: "/private" });
+      const {data, error} = await authClient.signIn.social({ provider: "github", callbackURL: "/private" });
+      if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "GitHub sign in failed");
       setLoading(false);
@@ -60,29 +64,25 @@ export default function LoginPage() {
             className="w-full rounded-md border px-3 py-2 bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-black dark:text-zinc-50"
             required
           />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-md bg-black text-white dark:bg-zinc-50 dark:text-black py-2 disabled:opacity-60"
-          >
+          <Button type="submit" disabled={loading} className="w-full">
             {loading ? "Signing in…" : "Sign in with Email"}
-          </button>
+          </Button>
         </form>
         <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-          New here? <a className="underline" href="/register">Create an account</a>
+          New here? <a className="underline" href="/signup">Create an account</a>
         </p>
         <div className="mt-4 flex items-center">
           <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
           <span className="mx-3 text-xs text-zinc-500 dark:text-zinc-400">OR</span>
           <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
         </div>
-        <button
+        <Button
           onClick={handleGithub}
           disabled={loading}
           className="mt-4 w-full rounded-md bg-[#24292e] text-white py-2 disabled:opacity-60"
         >
           {loading ? "Redirecting…" : "Continue with GitHub"}
-        </button>
+        </Button>
       </div>
     </div>
   );

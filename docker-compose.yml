@@ -1,0 +1,13 @@
+services:
+  cash:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+    env_file:
+      - .env
