@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ListingCard } from "@/components/listing-card";
 import { CategoryFilter } from "@/components/category-filter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getListings } from "@/lib/api";
+import { getListings, getSavedListings } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type { Listing } from "@/lib/types";
 
@@ -25,10 +25,17 @@ function BrowseContent() {
     if (search) params.search = search;
 
     Promise.all([
-      getListings(params)
+      getListings(params),
+      session?.user ? getSavedListings() : Promise.resolve<Listing[]>([]),
     ])
-      .then(([items]) => {
-        setListings(items);
+      .then(([items, savedItems]) => {
+        const savedIds = savedItems.map((saved) => saved.id);
+        const merged = items.map((item) => ({
+          ...item,
+          isSaved: savedIds.includes(item.id),
+        }));
+
+        setListings(merged);
       })
       .catch(() => setListings([]))
       .finally(() => setLoading(false));

@@ -59,5 +59,6 @@ export function unsaveListing(listingId: string, cookie?: string) {
   });
 }
 
-
-
+export function getSavedListings(cookie?: string) {
+  return request<Listing[]>("/listings/saved", { cookie });
+}
