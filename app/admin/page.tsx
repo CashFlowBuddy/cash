@@ -9,7 +9,7 @@ export default async function AdminPage() {
     fetchOptions: { headers: { cookie } },
   });
   if(!session || !session.user || error) {
-    redirect("/login");
+    redirect("/auth/login");
   }
   if (session.user.role !== "ADMIN") {
     redirect("/private");

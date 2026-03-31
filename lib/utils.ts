@@ -6,5 +6,5 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatPrice(price: number) {
-  return price === 0 ? "Free" : `$${price.toFixed(2)}`;
+  return price === 0 ? "Free" : `${price.toFixed(0)} Ft`;
 }

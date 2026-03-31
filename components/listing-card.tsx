@@ -1,11 +1,17 @@
 "use client";
 
+import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Listing } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
+import { saveListing, unsaveListing } from "@/lib/api";
+import { Heart, Store } from "lucide-react";
 
 interface ListingCardProps {
   listing: Listing;
@@ -14,23 +20,67 @@ interface ListingCardProps {
 export function ListingCard({
   listing,
 }: ListingCardProps) {
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+
   const mainImage = listing.pictures?.[0]?.url;
   const hasDiscount =
     listing.discountedPrice != null && listing.discountedPrice < listing.price;
+  const href = `/${listing.url}`;
+
+  const [saving, setSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(Boolean(listing.isSaved));
+
+  useEffect(() => {
+    setIsSaved(Boolean(listing.isSaved));
+  }, [listing.isSaved]);
+
+  const handleToggleSave = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (saving) return;
+
+    if (!session?.user) {
+      router.push("/auth/login");
+      return;
+    }
+
+    const nextSaved = !isSaved;
+    setIsSaved(nextSaved);
+    setSaving(true);
+
+    try {
+      if (nextSaved) {
+        await saveListing(listing.id);
+      } else {
+        await unsaveListing(listing.id);
+      }
+    } catch (err) {
+      console.error("Failed to update saved listing:", err);
+      setIsSaved(!nextSaved);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
-    <Link href={`/${listing.url}`}>
-      <Card className="group overflow-hidden transition-shadow hover:shadow-md py-0 gap-0">
-        <div className="relative aspect-4/3 bg-muted overflow-hidden">
+    <Card className="group overflow-hidden transition-shadow hover:shadow-md py-0 gap-0">
+      <div className="relative aspect-4/3 bg-muted overflow-hidden">
+        <Link href={href} className="block h-full">
           {mainImage ? (
             <img
               src={mainImage}
               alt={listing.title}
-              className="object-cover w-full h-full transition-transform group-hover:scale-105"
+              className="object-contain w-full h-full transition-transform group-hover:scale-105"
             />
           ) : (
-            <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-              No image
+            <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-sm">
+              <div className="flex items-center gap-1 text-primary">
+                <Store className="size-4 text-primary" />
+                <p className="font-semibold text-primary">CashFlowBuddy</p>
+              </div>
+              <p className="text-md">No image</p>
             </div>
           )}
 
@@ -42,8 +92,23 @@ export function ListingCard({
               {listing.status}
             </Badge>
           )}
-        </div>
-        <CardContent className="p-3 space-y-1.5">
+        </Link>
+
+        <Button
+          type="button"
+          size="icon"
+          variant="secondary"
+          className="absolute top-2 right-2 z-10 size-8 rounded-full"
+          aria-label={isSaved ? "Remove saved listing" : "Save listing"}
+          onClick={handleToggleSave}
+          disabled={saving}
+        >
+          <Heart className={`size-4 ${isSaved ? "fill-current text-destructive" : ""}`} />
+        </Button>
+      </div>
+
+      <CardContent className="p-3">
+        <Link href={href} className="block space-y-1.5">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-medium text-sm line-clamp-1">
               {listing.title}
@@ -71,8 +136,8 @@ export function ListingCard({
               </span>
             )}
           </div>
-        </CardContent>
-      </Card>
-    </Link>
+        </Link>
+      </CardContent>
+    </Card>
   );
 }

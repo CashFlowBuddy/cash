@@ -50,6 +50,7 @@ export interface Listing {
   category: string;
   price: number;
   discountedPrice?: number | null;
+  isSaved?: boolean;
   userId: string;
   user?: User;
   pictures?: Picture[];
