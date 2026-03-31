@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -16,9 +17,9 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const {data, error} = await authClient.signIn.email({ email, password, callbackURL: "/private" });
+      const {data, error} = await authClient.signIn.email({ email, password, callbackURL: "/" });
       if (error) throw error;
-      router.replace("/private");
+      router.replace("/");
     } catch (err: any) {
       setError(err?.message ?? "Sign in failed");
     } finally {
@@ -30,7 +31,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const {data, error} = await authClient.signIn.social({ provider: "github", callbackURL: "/private" });
+      const {data, error} = await authClient.signIn.social({ provider: "github", callbackURL: "/" });
       if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "GitHub sign in failed");
@@ -69,7 +70,7 @@ export default function LoginPage() {
           </Button>
         </form>
         <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-          New here? <a className="underline" href="/signup">Create an account</a>
+          New here? <Link className="underline" href="/signup">Create an account</Link>
         </p>
         <div className="mt-4 flex items-center">
           <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />

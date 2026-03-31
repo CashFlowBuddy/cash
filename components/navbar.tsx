@@ -24,11 +24,10 @@ import {
   Package,
   User,
   LogOut,
-  ShieldCheck,
   Store,
-  Sun,
 } from "lucide-react";
-import { useTheme } from "next-themes";
+
+import { useIsMobile } from "@/hooks/use-mobile";
 import { ModeToggle } from "./theme-toggle";
 
 function SearchBar() {
@@ -38,17 +37,23 @@ function SearchBar() {
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("search", query.trim());
+    router.push(`/?${params.toString()}`);
   }
 
   return (
     <form onSubmit={handleSearch} className="relative flex-1 max-w-md">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
       <Input
         placeholder="Search listings..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="pl-9 h-9"
+        className="pl-9 pr-16 h-9"
       />
+      <Button type="submit" variant="ghost" size="sm" className="absolute right-1 top-1/2 -translate-y-1/2 h-7">
+        Search
+      </Button>
     </form>
   );
 }
@@ -56,26 +61,26 @@ function SearchBar() {
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
   const [open, setOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const isAuth = !!user;
 
   const navLinks = [
-    { href: "/", label: "Browse", icon: Search },
+    { href: "/", label: "Home", icon: Search },
     ...(isAuth
       ? [
-          { href: "/listings/new", label: "Sell", icon: Plus },
-          { href: "/my-listings", label: "My Listings", icon: Package },
-          { href: "/chat", label: "Chat", icon: MessageCircle },
-        ]
+        { href: "/listings/new", label: "Sell", icon: Plus },
+        { href: "/chat", label: "Chat", icon: MessageCircle },
+      ]
       : []),
   ];
 
   async function handleSignOut() {
     await authClient.signOut();
-    router.push("/login");
+    router.push("/");
   }
 
   return (
@@ -95,10 +100,10 @@ export function Navbar() {
         <nav className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
             <Button
-            key={link.href}
-            variant={pathname === link.href ? "secondary" : "ghost"}
-            size="sm"
-            asChild
+              key={link.href}
+              variant={pathname === link.href ? "secondary" : "ghost"}
+              size="sm"
+              asChild
             >
               <Link href={link.href}>
                 <link.icon className="size-4" />
@@ -110,7 +115,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2">
-          {isAuth ? (
+          {isPending ? null : isAuth ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full">
@@ -130,6 +135,18 @@ export function Navbar() {
                   </p>
                 </div>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/my-listings">
+                    <Package className="size-4 mr-2" />
+                    My Listings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/saved">
+                    <Heart className="size-4 mr-2" />
+                    Saved
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/profile">
                     <User className="size-4 mr-2" />
@@ -155,16 +172,16 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="flex md:hidden items-center gap-2 ml-auto">
+        {isMobile && <div className="flex items-center gap-2 ml-auto">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72">
+            <SheetContent side="right" className="w-72" onOpenAutoFocus={(e) => e.preventDefault()}>
               <SheetTitle className="sr-only">Navigation</SheetTitle>
-              <div className="flex flex-col gap-4 mt-15 px-4">  
+              <div className="flex flex-col gap-4 mt-15 px-4">
                 <Suspense>
                   <SearchBar />
                 </Suspense>
@@ -210,6 +227,28 @@ export function Navbar() {
                         asChild
                         onClick={() => setOpen(false)}
                       >
+                        <Link href="/my-listings">
+                          <Package className="size-4 mr-2" />
+                          My Listings
+                        </Link>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="justify-start w-full"
+                        asChild
+                        onClick={() => setOpen(false)}
+                      >
+                        <Link href="/saved">
+                          <Heart className="size-4 mr-2" />
+                          Saved
+                        </Link>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="justify-start w-full"
+                        asChild
+                        onClick={() => setOpen(false)}
+                      >
                         <Link href="/profile">
                           <User className="size-4 mr-2" />
                           Profile
@@ -241,7 +280,7 @@ export function Navbar() {
               </div>
             </SheetContent>
           </Sheet>
-        </div>
+        </div>}
       </div>
     </header>
   );
