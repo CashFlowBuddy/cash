@@ -80,7 +80,7 @@ export function Navbar() {
 
   async function handleSignOut() {
     await authClient.signOut();
-    router.push("/login");
+    router.push("/");
   }
 
   return (

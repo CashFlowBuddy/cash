@@ -9,9 +9,6 @@ import { formatPrice } from "@/lib/utils";
 
 interface ListingCardProps {
   listing: Listing;
-  isSaved?: boolean;
-  showSaveButton?: boolean;
-  onSaveToggle?: (id: string, saved: boolean) => void;
 }
 
 export function ListingCard({
@@ -22,9 +19,8 @@ export function ListingCard({
     listing.discountedPrice != null && listing.discountedPrice < listing.price;
 
   return (
-    <Link href={`/listings/${listing.id}`}>
+    <Link href={`/${listing.url}`}>
       <Card className="group overflow-hidden transition-shadow hover:shadow-md py-0 gap-0">
-        {/* Image */}
         <div className="relative aspect-4/3 bg-muted overflow-hidden">
           {mainImage ? (
             <img
@@ -47,8 +43,6 @@ export function ListingCard({
             </Badge>
           )}
         </div>
-
-        {/* Content */}
         <CardContent className="p-3 space-y-1.5">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-medium text-sm line-clamp-1">

@@ -47,7 +47,7 @@ function BrowseContent() {
       <CategoryFilter selected={category} />
       {search && (
         <p className="text-sm text-muted-foreground text-center">
-          Showing results for "<span className="font-medium text-foreground">{search}</span>"
+          Showing results for "<span className="font-medium text-primary">{search}</span>"
         </p>
       )}
       {loading ? (

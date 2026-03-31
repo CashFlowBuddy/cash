@@ -17,9 +17,9 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const {data, error} = await authClient.signIn.email({ email, password, callbackURL: "/private" });
+      const {data, error} = await authClient.signIn.email({ email, password, callbackURL: "/" });
       if (error) throw error;
-      router.replace("/private");
+      router.replace("/");
     } catch (err: any) {
       setError(err?.message ?? "Sign in failed");
     } finally {
@@ -31,7 +31,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const {data, error} = await authClient.signIn.social({ provider: "github", callbackURL: "/private" });
+      const {data, error} = await authClient.signIn.social({ provider: "github", callbackURL: "/" });
       if (error) throw error;
     } catch (err: any) {
       setError(err?.message ?? "GitHub sign in failed");
