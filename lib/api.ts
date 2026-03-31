@@ -45,5 +45,19 @@ export function getListing(id: string, cookie?: string) {
   return request<Listing>(`/listings/${id}`, { cookie });
 }
 
+export function saveListing(listingId: string, cookie?: string) {
+  return request(`/listings/${listingId}/save`, {
+    method: "POST",
+    cookie,
+  });
+}
+
+export function unsaveListing(listingId: string, cookie?: string) {
+  return request(`/listings/${listingId}/save`, {
+    method: "DELETE",
+    cookie,
+  });
+}
+
 
 
