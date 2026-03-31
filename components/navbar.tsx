@@ -24,9 +24,7 @@ import {
   Package,
   User,
   LogOut,
-  ShieldCheck,
   Store,
-  Sun,
 } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -39,18 +37,21 @@ function SearchBar() {
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("search", query.trim());
+    router.push(`/?${params.toString()}`);
   }
 
   return (
     <form onSubmit={handleSearch} className="relative flex-1 max-w-md">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
       <Input
         placeholder="Search listings..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="pl-9 h-9"
+        className="pl-9 pr-16 h-9"
       />
-      <Button type="submit" variant="ghost" size="sm" className="absolute right-0 top-1/2 -translate-y-1/2">
+      <Button type="submit" variant="ghost" size="sm" className="absolute right-1 top-1/2 -translate-y-1/2 h-7">
         Search
       </Button>
     </form>
@@ -71,9 +72,9 @@ export function Navbar() {
     { href: "/", label: "Home", icon: Search },
     ...(isAuth
       ? [
-          { href: "/listings/new", label: "Sell", icon: Plus },
-          { href: "/chat", label: "Chat", icon: MessageCircle },
-        ]
+        { href: "/listings/new", label: "Sell", icon: Plus },
+        { href: "/chat", label: "Chat", icon: MessageCircle },
+      ]
       : []),
   ];
 
@@ -99,10 +100,10 @@ export function Navbar() {
         <nav className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
             <Button
-            key={link.href}
-            variant={pathname === link.href ? "secondary" : "ghost"}
-            size="sm"
-            asChild
+              key={link.href}
+              variant={pathname === link.href ? "secondary" : "ghost"}
+              size="sm"
+              asChild
             >
               <Link href={link.href}>
                 <link.icon className="size-4" />
@@ -114,7 +115,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2">
-          {isAuth ? (
+          {isPending ? null : isAuth ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full">
@@ -180,7 +181,7 @@ export function Navbar() {
             </SheetTrigger>
             <SheetContent side="right" className="w-72" onOpenAutoFocus={(e) => e.preventDefault()}>
               <SheetTitle className="sr-only">Navigation</SheetTitle>
-              <div className="flex flex-col gap-4 mt-15 px-4">  
+              <div className="flex flex-col gap-4 mt-15 px-4">
                 <Suspense>
                   <SearchBar />
                 </Suspense>

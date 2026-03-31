@@ -1,0 +1,49 @@
+import type { Listing, Picture, ChatRoom, User } from "./types";
+
+const BASE = "/api";
+
+async function request<T>(
+  path: string,
+  options?: RequestInit & { cookie?: string }
+): Promise<T> {
+  const { cookie, ...fetchOptions } = options ?? {};
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+    ...(cookie ? { cookie } : {}),
+    ...(fetchOptions.headers as Record<string, string> ?? {}),
+  };
+
+  const res = await fetch(`${BASE}${path}`, {
+    ...fetchOptions,
+    headers,
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message ?? `Request failed: ${res.status}`);
+  }
+
+  if (res.status === 204) return undefined as T;
+
+  return res.json();
+}
+
+export function getListings(params?: {
+  category?: string;
+  search?: string;
+  cookie?: string;
+}) {
+  const qs = new URLSearchParams();
+  if (params?.category) qs.set("category", params.category);
+  if (params?.search) qs.set("search", params.search);
+  const query = qs.toString() ? `?${qs}` : "";
+  return request<Listing[]>(`/listings${query}`, { cookie: params?.cookie });
+}
+
+export function getListing(id: string, cookie?: string) {
+  return request<Listing>(`/listings/${id}`, { cookie });
+}
+
+
+
