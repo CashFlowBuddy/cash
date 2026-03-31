@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   Heart,
@@ -10,8 +10,7 @@ import {
   Store,
 } from "lucide-react";
 
-import { getListing, saveListing, unsaveListing } from "@/lib/api";
-import { authClient } from "@/lib/auth-client";
+import { getListing } from "@/lib/api";
 import type { Listing } from "@/lib/types";
 import { CATEGORY_LABELS, STATUS_LABELS } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
@@ -51,18 +50,13 @@ function ListingDetailsSkeleton() {
 export default function ListingPage() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
-  const pathname = usePathname();
-  const router = useRouter();
-  const { data: session } = authClient.useSession();
-
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [listing, setListing] = useState<Listing | null>(null);
 
   useEffect(() => {
     if (!slug) return;
     setLoading(true);
-    getListing(slug)
+    getListing(slug)      
     .then((listing) => {
         setListing(listing);
       })
@@ -73,40 +67,6 @@ export default function ListingPage() {
         setLoading(false);
       });
   }, [slug]);
-
-  const handleToggleSave = async () => {
-    if (!listing || saving) return;
-
-    if (!session?.user) {
-      const callback = pathname || `/${slug}`;
-      router.push(`/auth/login?callback=${encodeURIComponent(callback)}`);
-      return;
-    }
-
-    setSaving(true);
-    const nextSaved = !listing.isSaved;
-
-    setListing((current) => {
-      if (!current) return current;
-      return { ...current, isSaved: nextSaved };
-    });
-
-    try {
-      if (nextSaved) {
-        await saveListing(listing.id);
-      } else {
-        await unsaveListing(listing.id);
-      }
-    } catch (err) {
-      console.error("Failed to update saved listing:", err);
-      setListing((current) => {
-        if (!current) return current;
-        return { ...current, isSaved: !nextSaved };
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const categoryLabel = listing ? CATEGORY_LABELS[listing.category] ?? listing.category : "";
   const statusLabel = listing ? STATUS_LABELS[listing.status] ?? listing.status : "";
@@ -158,14 +118,8 @@ export default function ListingPage() {
                     {listing.title}
                   </CardTitle>
                 </div>
-                <Button
-                  size="icon"
-                  variant="outline"
-                  aria-label={listing.isSaved ? "Remove saved listing" : "Save listing"}
-                  onClick={handleToggleSave}
-                  disabled={saving}
-                >
-                  <Heart className={`size-4 ${listing.isSaved ? "fill-current text-destructive" : ""}`} />
+                <Button size="icon" variant="outline" aria-label="Save listing">
+                  <Heart className="size-4" />
                 </Button>
               </div>
             </CardHeader>
@@ -209,15 +163,9 @@ export default function ListingPage() {
                 <MessageCircle className="size-4" />
                 Message seller
               </Button>
-              <Button
-                variant="outline"
-                className="w-full"
-                size="lg"
-                onClick={handleToggleSave}
-                disabled={saving}
-              >
-                <Heart className={`size-4 ${listing.isSaved ? "fill-current text-destructive" : ""}`} />
-                {listing.isSaved ? "Saved" : "Save listing"}
+              <Button variant="outline" className="w-full" size="lg">
+                <Heart className="size-4" />
+                Save listing
               </Button>
             </CardContent>
           </Card>
