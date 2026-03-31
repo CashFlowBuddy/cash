@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import type { Listing } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
+import { Store } from "lucide-react";
 
 interface ListingCardProps {
   listing: Listing;
@@ -26,11 +27,15 @@ export function ListingCard({
             <img
               src={mainImage}
               alt={listing.title}
-              className="object-cover w-full h-full transition-transform group-hover:scale-105"
+              className="object-contain w-full h-full transition-transform group-hover:scale-105"
             />
           ) : (
-            <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-              No image
+            <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-sm">
+              <div className="flex items-center gap-1 text-primary">
+                <Store className="size-4 text-primary" />
+                <p className="font-semibold text-primary">CashFlowBuddy</p>
+              </div>
+              <p className="text-md">No image</p>
             </div>
           )}
 

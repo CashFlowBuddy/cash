@@ -9,7 +9,7 @@ export default async function PrivatePage() {
     fetchOptions: { headers: { cookie } },
   });
   if(!session || !session.user ||error) {
-    redirect("/login");
+    redirect("/auth/login");
   }
   const user = session.user;
   

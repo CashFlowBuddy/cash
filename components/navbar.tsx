@@ -163,10 +163,10 @@ export function Navbar() {
           ) : (
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/login">Log in</Link>
+                <Link href="/auth/login">Log in</Link>
               </Button>
               <Button size="sm" asChild>
-                <Link href="/signup">Sign up</Link>
+                <Link href="/auth/signup">Sign up</Link>
               </Button>
             </div>
           )}
@@ -270,10 +270,10 @@ export function Navbar() {
                 ) : (
                   <div className="flex flex-col gap-2 border-t pt-4">
                     <Button asChild onClick={() => setOpen(false)}>
-                      <Link href="/login">Log in</Link>
+                      <Link href="/auth/login">Log in</Link>
                     </Button>
                     <Button variant="outline" asChild onClick={() => setOpen(false)}>
-                      <Link href="/signup">Sign up</Link>
+                      <Link href="/auth/signup">Sign up</Link>
                     </Button>
                   </div>
                 )}
