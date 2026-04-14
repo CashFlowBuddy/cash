@@ -72,7 +72,7 @@ export function Navbar() {
     { href: "/", label: "Home", icon: Search },
     ...(isAuth
       ? [
-        { href: "/listings/new", label: "Sell", icon: Plus },
+        { href: "/profile/new", label: "Sell", icon: Plus },
         { href: "/chat", label: "Chat", icon: MessageCircle },
       ]
       : []),
@@ -135,13 +135,13 @@ export function Navbar() {
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/my-listings">
+                  <Link href="/profile/my-listings">
                     <Package className="size-4 mr-2" />
                     My Listings
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/saved">
+                  <Link href="/profile/saved">
                     <Heart className="size-4 mr-2" />
                     Saved
                   </Link>
@@ -226,7 +226,7 @@ export function Navbar() {
                         asChild
                         onClick={() => setOpen(false)}
                       >
-                        <Link href="/my-listings">
+                        <Link href="/profile/my-listings">
                           <Package className="size-4 mr-2" />
                           My Listings
                         </Link>
@@ -237,7 +237,7 @@ export function Navbar() {
                         asChild
                         onClick={() => setOpen(false)}
                       >
-                        <Link href="/saved">
+                        <Link href="/profile/saved">
                           <Heart className="size-4 mr-2" />
                           Saved
                         </Link>

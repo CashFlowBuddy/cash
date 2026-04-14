@@ -7,8 +7,9 @@ async function request<T>(
   options?: RequestInit & { cookie?: string }
 ): Promise<T> {
   const { cookie, ...fetchOptions } = options ?? {};
+  const isFormData = typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
   const headers: HeadersInit = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(cookie ? { cookie } : {}),
     ...(fetchOptions.headers as Record<string, string> ?? {}),
   };
@@ -61,4 +62,23 @@ export function unsaveListing(listingId: string, cookie?: string) {
 
 export function getSavedListings(cookie?: string) {
   return request<Listing[]>("/listings/saved", { cookie });
+}
+
+export function getMe(cookie?: string) {
+  return request<User>("/users/me", { cookie });
+}
+
+export function updateUser(id: string, data: { name?: string }) {
+  return request<User>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+}
+
+export function uploadAvatar(id: string, file: File) {
+  const form = new FormData();
+  form.append("file", file);
+
+  return request<User>(`/users/${id}/avatar`, {
+    method: "POST",
+    body: form,
+    headers: {},          // let browser set multipart boundary
+  });
 }
