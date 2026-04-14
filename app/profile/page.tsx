@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/components/auth-provider";
 import { updateUser, uploadAvatar } from "@/lib/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -12,8 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Camera, Check, Loader2 } from "lucide-react";
 
 export default function MyProfilePage() {
-  const { data: session, isPending } = authClient.useSession();
-  const user = session?.user;
+  const { user, isPending, refetch } = useAuth();
 
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -52,6 +51,7 @@ export default function MyProfilePage() {
       showMessage(e.message ?? "Failed to update profile", "error");
     } finally {
       setSaving(false);
+      refetch();
     }
   }
 
@@ -67,6 +67,7 @@ export default function MyProfilePage() {
     } finally {
       setUploadingAvatar(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
+      refetch();
     }
   }
 

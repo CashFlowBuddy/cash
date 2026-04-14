@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/components/auth-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,8 +29,7 @@ const sidebarLinks = [
 export function ProfileSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
-  const user = session?.user;
+  const { user, isPending } = useAuth();
   const isMobile = useIsMobile();
   const initial = user?.name?.charAt(0)?.toUpperCase() ?? "";
 

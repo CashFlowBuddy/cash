@@ -6,7 +6,7 @@ import { ListingCard } from "@/components/listing-card";
 import { CategoryFilter } from "@/components/category-filter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getListings, getSavedListings } from "@/lib/api";
-import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/components/auth-provider";
 import type { Listing } from "@/lib/types";
 
 function BrowseContent() {
@@ -16,7 +16,7 @@ function BrowseContent() {
 
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
-  const { data: session } = authClient.useSession();
+  const { user } = useAuth();
 
   useEffect(() => {
     setLoading(true);
@@ -26,7 +26,7 @@ function BrowseContent() {
 
     Promise.all([
       getListings(params),
-      session?.user ? getSavedListings() : Promise.resolve<Listing[]>([]),
+      user ? getSavedListings() : Promise.resolve<Listing[]>([]),
     ])
       .then(([items, savedItems]) => {
         const savedIds = savedItems.map((saved) => saved.id);
@@ -39,7 +39,7 @@ function BrowseContent() {
       })
       .catch(() => setListings([]))
       .finally(() => setLoading(false));
-  }, [category, search, session?.user]);
+  }, [category, search, user]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 space-y-6">

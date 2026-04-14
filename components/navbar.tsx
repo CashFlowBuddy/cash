@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -59,10 +60,8 @@ function SearchBar() {
 }
 
 export function Navbar() {
-  const router = useRouter();
   const pathname = usePathname();
-  const { data: session, isPending } = authClient.useSession();
-  const user = session?.user;
+  const { user, isPending } = useAuth();
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
 
