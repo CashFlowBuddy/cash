@@ -72,12 +72,23 @@ export function updateListing(listingId: string, data: Record<string, unknown>, 
   });
 }
 
+export function getMyListings(cookie?: string) {
+  return request<Listing[]>('/listings/my', { cookie });
+}
+
 export function getMe(cookie?: string) {
   return request<User>("/users/me", { cookie });
 }
 
 export function updateUser(id: string, data: { name?: string }) {
   return request<User>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+}
+
+export function deleteListing(listingId: string, cookie?: string) {
+  return request<Listing>(`/listings/${listingId}`, {
+    method: 'DELETE',
+    cookie,
+  });
 }
 
 export function uploadAvatar(id: string, file: File) {
