@@ -3,14 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   ArrowLeft,
+  Clock3,
   Heart,
   MessageCircle,
+  Snowflake,
+  SquarePen,
   Store,
 } from "lucide-react";
 
-import { getListing, saveListing, unsaveListing } from "@/lib/api";
+import { getListing, saveListing, unsaveListing, updateListing } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type { Listing } from "@/lib/types";
 import { CATEGORY_LABELS, STATUS_LABELS } from "@/lib/types";
@@ -56,6 +60,7 @@ export default function ListingPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
   const [listing, setListing] = useState<Listing | null>(null);
 
   useEffect(() => {
@@ -92,17 +97,50 @@ export default function ListingPage() {
     try {
       if (nextSaved) {
         await saveListing(listing.id);
+        toast.success("Listing saved");
       } else {
         await unsaveListing(listing.id);
+        toast.success("Listing removed from saved");
       }
     } catch (err) {
       console.error("Failed to update saved listing:", err);
+      toast.error("Could not update saved listing");
       setListing((current) => {
         if (!current) return current;
         return { ...current, isSaved: !nextSaved };
       });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleToggleFreeze = async () => {
+    if (!listing) return;
+    const nextStatus = listing.status === "FROZEN" ? "AVAILABLE" : "FROZEN";
+    try {
+      await updateListing(listing.id, { status: nextStatus });
+      setListing((current) => current ? { ...current, status: nextStatus } : current);
+      toast.success(nextStatus === "FROZEN" ? "Listing frozen" : "Listing unfrozen");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update listing status");
+    }
+  };
+
+  const handleAdminStatusChange = async (
+    nextStatus: "AVAILABLE" | "ARCHIVED",
+    successMessage: string,
+    errorMessage: string,
+  ) => {
+    if (!listing || updatingStatus) return;
+    setUpdatingStatus(true);
+    try {
+      await updateListing(listing.id, { status: nextStatus });
+      setListing((current) => (current ? { ...current, status: nextStatus } : current));
+      toast.success(successMessage);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : errorMessage);
+    } finally {
+      setUpdatingStatus(false);
     }
   };
 
@@ -144,6 +182,26 @@ export default function ListingPage() {
     <div className="mx-auto max-w-7xl px-4 pt-6 space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
         <div className="space-y-4">
+          {listing.status === "PENDING" && (
+            <div className="rounded-lg bg-yellow-50 p-4 border">
+              <div className="flex items-start gap-3">
+                <Clock3 className="size-5 text-yellow-700" />
+                <p className="text-sm text-yellow-700">
+                  This listing is pending review and is not visible to other users. It will be reviewed by our team shortly.
+                </p>
+              </div>
+            </div>
+          )}
+          {listing.status === "ARCHIVED" && (
+            <div className="rounded-lg bg-red-50 p-4 border">
+              <div className="flex items-start gap-3">
+                <Clock3 className="size-5 text-red-700" />
+                <p className="text-sm text-red-700">
+                  An admin has archived this listing.
+                </p>
+              </div>
+            </div>
+          )}
           <Card className="overflow-hidden gap-3">
             <CardHeader>
               <div className="flex items-start justify-between">
@@ -152,7 +210,8 @@ export default function ListingPage() {
                     <Badge variant="secondary">{categoryLabel}</Badge>
                     <Badge variant="outline">{statusLabel}</Badge>
                   </div>
-                  <CardTitle className="text-2xl md:text-3xl leading-tight">
+                  <CardTitle className={`text-2xl md:text-3xl leading-tight flex items-center gap-2 ${listing.status === "FROZEN" ? "text-blue-400" : ""}`}>
+                    {listing.status === "FROZEN" && <Snowflake className="size-6 shrink-0" />}
                     {listing.title}
                   </CardTitle>
                 </div>
@@ -182,6 +241,38 @@ export default function ListingPage() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20">
+          {session?.user.role === "ADMIN" && listing.status === "PENDING" && (
+                <div className="flex items-center gap-2">
+                  <Button
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+                    size="lg"
+                    onClick={() =>
+                      handleAdminStatusChange(
+                        "AVAILABLE",
+                        "Listing approved",
+                        "Could not approve listing",
+                      )
+                    }
+                    disabled={updatingStatus}
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                    size="lg"
+                    onClick={() =>
+                      handleAdminStatusChange(
+                        "ARCHIVED",
+                        "Listing archived",
+                        "Could not archive listing",
+                      )
+                    }
+                    disabled={updatingStatus}
+                  >
+                    Disapprove
+                  </Button>
+                </div>
+              )}
           <Card className="gap-3">
             <CardHeader className="pb-3">
               <p className="text-sm">Current price</p>
@@ -203,10 +294,26 @@ export default function ListingPage() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button className="w-full" size="lg">
-                <MessageCircle className="size-4" />
-                Message seller
-              </Button>
+              {session?.user.id !== listing.userId ? (
+                <Button className="w-full" size="lg">
+                  <MessageCircle className="size-4" />
+                  Message seller
+                </Button>
+              ) : (
+                  session?.user && (session.user.id === listing.userId) && (
+                    <>
+                      <Button className="w-full bg-blue-400 hover:bg-blue-500 text-white" size="lg"
+                      onClick={handleToggleFreeze}>
+                        <Snowflake className="size-4" />
+                        {listing.status === "FROZEN" ? "Unfreeze" : "Freeze"}
+                      </Button>
+                      <Button className="w-full" size="lg">
+                        <SquarePen className="size-4" />
+                        <Link href={`/listings/${listing.url}/edit`}>Edit listing</Link>
+                      </Button>
+                    </>
+                  )
+              )}
               <Button
                 variant="outline"
                 className="w-full"

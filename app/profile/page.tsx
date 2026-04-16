@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
 import { updateUser, uploadAvatar } from "@/lib/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Toaster } from "@/components/ui/sonner";
 import { Separator } from "@/components/ui/separator";
-import { Camera, Check, Loader2 } from "lucide-react";
+import { Camera, Loader2 } from "lucide-react";
 
 export default function MyProfilePage() {
   const { user, isPending, refetch } = useAuth();
@@ -17,7 +19,6 @@ export default function MyProfilePage() {
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -36,19 +37,14 @@ export default function MyProfilePage() {
 
   const initial = user.name?.charAt(0)?.toUpperCase() ?? "";
 
-  function showMessage(text: string, type: "success" | "error") {
-    setMessage({ text, type });
-    setTimeout(() => setMessage(null), 3000);
-  }
-
   async function handleSave() {
     if (!user) return;
     setSaving(true);
     try {
       await updateUser(user.id, { name: name.trim() });
-      showMessage("Profile updated", "success");
+      toast.success("Profile updated");
     } catch (e: any) {
-      showMessage(e.message ?? "Failed to update profile", "error");
+      toast.error(e.message ?? "Failed to update profile");
     } finally {
       setSaving(false);
       refetch();
@@ -61,9 +57,9 @@ export default function MyProfilePage() {
     setUploadingAvatar(true);
     try {
       await uploadAvatar(user.id, file);
-      showMessage("Avatar updated", "success");
+      toast.success("Avatar updated");
     } catch (err: any) {
-      showMessage(err.message ?? "Failed to upload avatar", "error");
+      toast.error(err.message ?? "Failed to upload avatar");
     } finally {
       setUploadingAvatar(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -76,19 +72,6 @@ export default function MyProfilePage() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <h1 className="text-3xl font-bold">My Profile</h1>
-
-      {message && (
-        <div
-          className={`rounded-md px-4 py-3 text-sm font-medium ${
-            message.type === "success"
-              ? "bg-green-500/10 text-green-600 dark:text-green-400"
-              : "bg-destructive/10 text-destructive"
-          }`}
-        >
-          {message.type === "success" && <Check className="inline size-4 mr-1.5 -mt-0.5" />}
-          {message.text}
-        </div>
-      )}
 
       <Card>
         <CardHeader>

@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 import { saveListing, unsaveListing } from "@/lib/api";
 import { Heart, Store } from "lucide-react";
+import { toast } from "sonner";
 
 interface ListingCardProps {
   listing: Listing;
@@ -53,8 +54,10 @@ export function ListingCard({
     try {
       if (nextSaved) {
         await saveListing(listing.id);
+        toast.success("Listing saved");
       } else {
         await unsaveListing(listing.id);
+        toast.success("Listing removed from saved");
       }
     } catch (err) {
       console.error("Failed to update saved listing:", err);

@@ -64,6 +64,14 @@ export function getSavedListings(cookie?: string) {
   return request<Listing[]>("/listings/saved", { cookie });
 }
 
+export function updateListing(listingId: string, data: Record<string, unknown>, cookie?: string) {
+  return request<Listing>(`/listings/${listingId}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+    cookie,
+  });
+}
+
 export function getMe(cookie?: string) {
   return request<User>("/users/me", { cookie });
 }
