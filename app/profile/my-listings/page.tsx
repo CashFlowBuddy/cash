@@ -1,5 +1,158 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Loader2, Pencil, Snowflake, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { ListingCard } from "@/components/listing-card";
+import { getMyListings, deleteListing, updateListing } from "@/lib/api";
+import type { Listing } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+
 export default function MyListingsPage() {
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [freezingId, setFreezingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      try {
+        const data = await getMyListings();
+        setListings(data);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to load listings");
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  async function handleFreeze(listing: Listing) {
+    setFreezingId(listing.id);
+    const nextStatus = listing.status === "FROZEN" ? "AVAILABLE" : "FROZEN";
+    try {
+      const updated = await updateListing(listing.id, { status: nextStatus });
+      setListings((prev) => prev.map((l) => (l.id === listing.id ? { ...l, status: updated.status } : l)));
+      toast.success(nextStatus === "FROZEN" ? "Listing frozen" : "Listing unfrozen");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update listing");
+    } finally {
+      setFreezingId(null);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    setDeletingId(id);
+    try {
+      await deleteListing(id);
+      setListings((prev) => prev.filter((l) => l.id !== id));
+      toast.success("Listing deleted");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete listing");
+    } finally {
+      setDeletingId(null);
+      setConfirmId(null);
+    }
+  }
+
   return (
-      <h1 className="text-4xl font-bold mb-4 text-center p-4">My Listings</h1>
-  )
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold">My Listings</h1>
+        <Button asChild>
+          <Link href="/profile/new">+ New Listing</Link>
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="size-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : listings.length === 0 ? (
+        <div className="rounded-lg border p-6 text-center text-muted-foreground flex flex-col items-center gap-2">
+          You have no listings yet.
+          <Link href="/profile/new" className="underline underline-offset-2">
+            Create one!
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+          {listings.map((listing) => (
+            <div key={listing.id} className="relative group">
+              <ListingCard listing={listing} />
+              <div className="absolute bottom-2 right-2 flex gap-1">
+                <Button
+                  size="icon"
+                  variant="secondary"
+                  className="size-8"
+                >
+                  <Pencil className="size-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant={listing.status === "FROZEN" ? "default" : "secondary"}
+                  className="size-8"
+                  disabled={freezingId === listing.id}
+                  onClick={() => handleFreeze(listing)}
+                >
+                  {freezingId === listing.id ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Snowflake className="size-4" />
+                  )}
+                </Button>
+                <Button
+                  size="icon"
+                  variant="destructive"
+                  className="size-8"
+                  onClick={() => setConfirmId(listing.id)}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={!!confirmId} onOpenChange={(open) => !open && setConfirmId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete listing?</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            This action cannot be undone. The listing will be permanently removed.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmId(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={deletingId === confirmId}
+              onClick={() => confirmId && handleDelete(confirmId)}
+            >
+              {deletingId === confirmId ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                "Delete"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
 }

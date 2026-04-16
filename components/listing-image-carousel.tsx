@@ -88,7 +88,7 @@ export function ListingImageCarousel({
       </Carousel>
 
       {imageUrls.length > 1 ? (
-        <div className="grid grid-cols-6 gap-2 overflow-auto">
+        <div className="grid grid-cols-3 md:grid-cols-6 gap-2 overflow-auto">
           {imageUrls.map((url, index) => (
             <button
               key={`thumb-${url}-${index}`}
