@@ -121,7 +121,7 @@ export function ListingCard({
               {CATEGORY_LABELS[listing.category]}
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground line-clamp-2">
+          <p className="text-xs text-muted-foreground line-clamp-1">
             {listing.description}
           </p>
           <div className="flex items-baseline gap-2 pt-1">
