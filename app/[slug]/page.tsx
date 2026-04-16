@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EditListingDialog } from "@/components/edit-listing-dialog";
 
 function ListingDetailsSkeleton() {
   return (
@@ -62,6 +63,7 @@ export default function ListingPage() {
   const [saving, setSaving] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [listing, setListing] = useState<Listing | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -307,9 +309,9 @@ export default function ListingPage() {
                         <Snowflake className="size-4" />
                         {listing.status === "FROZEN" ? "Unfreeze" : "Freeze"}
                       </Button>
-                      <Button className="w-full" size="lg">
+                      <Button className="w-full" size="lg" onClick={() => setEditOpen(true)}>
                         <SquarePen className="size-4" />
-                        <Link href={`/listings/${listing.url}/edit`}>Edit listing</Link>
+                        Edit listing
                       </Button>
                     </>
                   )
@@ -352,6 +354,12 @@ export default function ListingPage() {
             </CardContent>
           </Card>
         </aside>
+        <EditListingDialog
+          listing={listing}
+          open={!!editOpen}
+          onOpenChange={(open) => setEditOpen(open)}
+          onSaved={(updated) => setListing(updated)}
+        />
       </div>
     </div>
   );

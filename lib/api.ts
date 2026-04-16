@@ -125,3 +125,7 @@ export function uploadListingImage(listingId: string, file: File) {
     headers: {},
   });
 }
+
+export function deletePicture(pictureId: string) {
+  return request<Picture>(`/pictures/${pictureId}`, { method: "DELETE" });
+}
