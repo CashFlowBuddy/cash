@@ -9,6 +9,7 @@ type AuthContext = {
   user: Session["user"] | null;
   isPending: boolean;
   refetch: () => void;
+  isAdmin: boolean;
 };
 
 const AuthContext = createContext<AuthContext | null>(null);
@@ -16,12 +17,15 @@ const AuthContext = createContext<AuthContext | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { data: session, isPending, refetch } = authClient.useSession();
 
+  const isAdmin = session?.user.role == "ADMIN";
+
   return (
     <AuthContext.Provider value={{ 
       session: session ?? null, 
       user: session?.user ?? null, 
       isPending,
       refetch,
+      isAdmin
     }}>
       {children}
     </AuthContext.Provider>

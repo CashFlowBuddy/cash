@@ -26,12 +26,14 @@ import {
   User,
   LogOut,
   Store,
+  ShieldCheck,
+  Shield,
 } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ModeToggle } from "./theme-toggle";
 
-function SearchBar() {
+function SearchBar({ onFocus }: { onFocus: (isFocused: boolean) => void }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("search") ?? "");
@@ -51,6 +53,8 @@ function SearchBar() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         className="pl-9 pr-16 h-9"
+        onFocus={() => onFocus(true)}
+        onBlur={() => onFocus(false)}
       />
       <Button type="submit" variant="ghost" size="sm" className="absolute right-1 top-1/2 -translate-y-1/2 h-7">
         Search
@@ -61,8 +65,9 @@ function SearchBar() {
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, isPending } = useAuth();
+  const { user, isPending, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const isMobile = useIsMobile();
 
   const isAuth = !!user;
@@ -81,17 +86,20 @@ export function Navbar() {
     await authClient.signOut();
   }
 
+  function onFocus(focused: boolean) {
+    setIsSearchFocused(focused);
+  }
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
         <Link href="/" className="flex items-center gap-1 font-bold text-lg shrink-0 h-14">
           <Store className="size-5 text-primary" />
-          <span className="text-primary">CashFlowBuddy</span>
+          <span className={`text-primary ${isSearchFocused && isMobile ? "hidden" : ""}`}>CashFlowBuddy</span>
         </Link>
-
-        <div className="hidden md:flex flex-1 justify-center">
+        <div className=" md:flex flex-1 justify-center">
           <Suspense>
-            <SearchBar />
+            <SearchBar onFocus={onFocus} />
           </Suspense>
         </div>
 
@@ -127,7 +135,7 @@ export function Navbar() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <div className="px-2 py-1.5 text-sm">
-                  <p className="font-medium">{user.name}</p>
+                  <p className="font-medium">{user.name}{isAdmin && <span className="text-xs text-muted-foreground ml-1">| Admin</span>}</p>
                   <p className="text-muted-foreground text-xs truncate">
                     {user.email}
                   </p>
@@ -151,6 +159,14 @@ export function Navbar() {
                     Profile
                   </Link>
                 </DropdownMenuItem>
+                {isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile/admin">
+                      <ShieldCheck className="size-4 mr-2" />
+                      Admin Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
                   <LogOut className="size-4 mr-2" />
@@ -180,9 +196,6 @@ export function Navbar() {
             <SheetContent side="right" className="w-72" onOpenAutoFocus={(e) => e.preventDefault()}>
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <div className="flex flex-col gap-4 mt-15 px-4">
-                <Suspense>
-                  <SearchBar />
-                </Suspense>
 
                 <nav className="flex flex-col gap-1">
                   <ModeToggle />
@@ -213,7 +226,7 @@ export function Navbar() {
                           </AvatarFallback>
                         </Avatar>
                         <div className="text-sm">
-                          <p className="font-medium">{user.name}</p>
+                          <p className="font-medium">{user.name}{isAdmin && <span className="text-xs text-muted-foreground ml-1">| Admin</span>}</p>
                           <p className="text-muted-foreground text-xs truncate">
                             {user.email}
                           </p>
@@ -252,6 +265,20 @@ export function Navbar() {
                           Profile
                         </Link>
                       </Button>
+                      {isAdmin && (
+                        <Button
+                          variant="ghost"
+                          className="justify-start w-full"
+                          asChild
+                          onClick={() => setOpen(false)}
+                        >
+                          <Link href="/profile/admin">
+                            <Shield className="size-4 mr-2" />
+                            Admin
+                          </Link>
+                        </Button>
+                      )}
+
                       <Button
                         variant="ghost"
                         className="justify-start w-full text-destructive"

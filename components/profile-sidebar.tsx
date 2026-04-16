@@ -16,20 +16,13 @@ import {
   LogOut,
   Plus,
   Loader2,
+  ShieldCheck,
 } from "lucide-react";
-
-const sidebarLinks = [
-  { href: "/profile", label: "Profile", icon: User },
-  { href: "/profile/my-listings", label: "My Listings", icon: Package },
-  { href: "/profile/new", label: "New Listing", icon: Plus },
-  { href: "/profile/saved", label: "Saved", icon: Heart },
-  { href: "/chat", label: "Messages", icon: MessageCircle },
-];
 
 export function ProfileSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isPending } = useAuth();
+  const { user, isPending, isAdmin } = useAuth();
   const isMobile = useIsMobile();
   const initial = user?.name?.charAt(0)?.toUpperCase() ?? "";
 
@@ -37,6 +30,17 @@ export function ProfileSidebar() {
     await authClient.signOut();
     router.push("/");
   }
+
+  const sidebarLinks = [
+    { href: "/profile", label: "Profile", icon: User },
+    { href: "/profile/my-listings", label: "My Listings", icon: Package },
+    { href: "/profile/new", label: "New Listing", icon: Plus },
+    { href: "/profile/saved", label: "Saved", icon: Heart },
+    ...(isAdmin && !isMobile ? [
+      { href: "/profile/admin", label: "Admin Dashboard", icon: ShieldCheck }
+    ] : []),
+    { href: "/chat", label: "Messages", icon: MessageCircle },
+  ];
 
   if (isPending) {
     return (
@@ -86,6 +90,7 @@ export function ProfileSidebar() {
         </Avatar>
         <div className="text-center">
           <p className="font-semibold text-lg">{user?.name ?? "User"}</p>
+          {isAdmin && <p className="text-xs text-muted-foreground">Admin</p>}
           <p className="text-sm text-muted-foreground truncate max-w-56">
             {user?.email}
           </p>

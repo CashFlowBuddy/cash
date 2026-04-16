@@ -225,13 +225,13 @@ export default function ListingPage() {
               <CardTitle className="text-base">Seller</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 overflow-clip">
                 <Avatar className="size-10">
                   <AvatarImage src={listing.user?.image ?? undefined} alt={listing.user?.name ?? "Unknown seller"} />
                   <AvatarFallback></AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="font-medium">{listing.user?.name ?? "Unknown seller"}</p>
+                  <p className="font-medium">{listing.user?.name ?? "Unknown seller"}{listing.user?.role === "ADMIN" && <span className="text-xs text-muted-foreground ml-1">| Admin</span>}</p>
                   <p className="text-xs text-muted-foreground">Posted {postedDate}</p>
                 </div>
               </div>

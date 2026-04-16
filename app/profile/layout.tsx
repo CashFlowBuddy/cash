@@ -20,7 +20,7 @@ export default async function AccountLayout({
   return (
     <div className="mx-auto max-w-7xl flex flex-col md:flex-row">
       <ProfileSidebar />
-      <main className="flex-1 px-4 py-8 md:px-10">{children}</main>
+      <main className="flex-1 p-4 md:py-8 md:px-10">{children}</main>
     </div>
   );
 }
