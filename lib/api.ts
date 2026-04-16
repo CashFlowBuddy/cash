@@ -101,3 +101,31 @@ export function uploadAvatar(id: string, file: File) {
     headers: {},          // let browser set multipart boundary
   });
 }
+
+export function createListing(data: {
+  title: string;
+  description: string;
+  category: string;
+  price: number;
+}) {
+  return request<Listing>("/listings", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function uploadListingImage(listingId: string, file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("listingId", listingId);
+
+  return request<Picture>("/pictures", {
+    method: "POST",
+    body: form,
+    headers: {},
+  });
+}
+
+export function deletePicture(pictureId: string) {
+  return request<Picture>(`/pictures/${pictureId}`, { method: "DELETE" });
+}

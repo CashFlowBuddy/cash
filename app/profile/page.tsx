@@ -54,6 +54,11 @@ export default function MyProfilePage() {
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file || !user) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Image must be under 10 MB");
+      e.target.value = "";
+      return;
+    }
     setUploadingAvatar(true);
     try {
       await uploadAvatar(user.id, file);

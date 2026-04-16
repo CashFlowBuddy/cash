@@ -6,6 +6,7 @@ import { Loader2, Pencil, Snowflake, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { ListingCard } from "@/components/listing-card";
+import { EditListingDialog } from "@/components/edit-listing-dialog";
 import { getMyListings, deleteListing, updateListing } from "@/lib/api";
 import type { Listing } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export default function MyListingsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [freezingId, setFreezingId] = useState<string | null>(null);
+  const [editListing, setEditListing] = useState<Listing | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -97,6 +99,7 @@ export default function MyListingsPage() {
                   size="icon"
                   variant="secondary"
                   className="size-8"
+                  onClick={() => setEditListing(listing)}
                 >
                   <Pencil className="size-4" />
                 </Button>
@@ -126,6 +129,15 @@ export default function MyListingsPage() {
           ))}
         </div>
       )}
+
+      <EditListingDialog
+        listing={editListing}
+        open={!!editListing}
+        onOpenChange={(open) => !open && setEditListing(null)}
+        onSaved={(updated) =>
+          setListings((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)))
+        }
+      />
 
       <Dialog open={!!confirmId} onOpenChange={(open) => !open && setConfirmId(null)}>
         <DialogContent>
