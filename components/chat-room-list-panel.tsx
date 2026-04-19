@@ -59,8 +59,8 @@ export function ChatRoomListPanel({ selectedRoomId, className }: ChatRoomListPan
 
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-medium truncate">{otherUser?.name ?? "Unknown user"}</p>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="font-medium">{otherUser?.name ?? "Unknown user"}</p>
+                <p className="text-xs text-muted-foreground truncate min-w-0 flex-1">
                   {room.forListing?.title ?? "Listing"}
                 </p>
               </div>

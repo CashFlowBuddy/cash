@@ -158,7 +158,7 @@ export default function ChatRoomPage() {
   return (
     <Card>
       <CardHeader className="border-b flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <Button asChild type="button" variant="ghost" size="icon" className="md:hidden shrink-0">
             <Link href="/chat">
               <ArrowLeft className="size-5" />
@@ -179,7 +179,7 @@ export default function ChatRoomPage() {
             </p>
           </div>
         </div>
-        <Button asChild type="button" variant="ghost">
+        <Button asChild type="button" variant="ghost" className="shrink-0 whitespace-nowrap">
           <Link href={`/${room?.forListing?.url}`} target="_blank" rel="noopener noreferrer">
             Open listing
             <SquareArrowOutUpRight className="size-5" />
