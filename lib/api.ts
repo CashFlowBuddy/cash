@@ -1,4 +1,4 @@
-import type { Listing, Picture, ChatRoom, PublicSeller, User } from "./types";
+import type { Listing, Picture, ChatRoom, PublicSeller, User, Message } from "./types";
 
 const BASE = "/api";
 
@@ -173,4 +173,20 @@ export function uploadListingImage(listingId: string, file: File) {
 
 export function deletePicture(pictureId: string) {
   return request<Picture>(`/pictures/${pictureId}`, { method: "DELETE" });
+}
+
+export function createChatRoom(listingId: string, cookie?: string) {
+  return request<{ room: ChatRoom; existed: boolean }>("/chat-rooms", {
+    method: "POST",
+    body: JSON.stringify({ listingId }),
+    cookie,
+  });
+}
+
+export function getChatRooms(cookie?: string) {
+  return request<ChatRoom[]>("/chat-rooms", { cookie });
+}
+
+export function getMessageHistory(chatRoomId: string, cookie?: string) {
+  return request<Message[]>(`/chat-rooms/${chatRoomId}/messages`, { cookie });
 }

@@ -76,19 +76,19 @@ export interface Picture {
 
 export interface ChatRoom {
   id: string;
-  message: string;
   users?: User[];
   forListingId: string;
   forListing?: Listing;
   messages?: Message[];
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Message {
-  id: string;
+  id?: string;
   content: string;
   byUserId: string;
   byUser?: User;
-  chatRoomId: string;
+  chatRoomId?: string;
   createdAt: string;
 }

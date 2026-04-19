@@ -14,7 +14,7 @@ import {
   Store,
 } from "lucide-react";
 
-import { getListing, saveListing, unsaveListing, updateListing } from "@/lib/api";
+import { createChatRoom, getListing, saveListing, unsaveListing, updateListing } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type { Listing } from "@/lib/types";
 import { CATEGORY_LABELS, STATUS_LABELS } from "@/lib/types";
@@ -143,6 +143,27 @@ export default function ListingPage() {
       toast.error(err instanceof Error ? err.message : errorMessage);
     } finally {
       setUpdatingStatus(false);
+    }
+  };
+
+  const handleStartChat = async () => {
+    if (!listing) return;
+
+    if (!session?.user) {
+      router.push("/auth/login");
+      return;
+    }
+
+    if (listing.userId === session.user.id) {
+      toast.error("You cannot start chat on your own listing");
+      return;
+    }
+
+    try {
+      const response = await createChatRoom(listing.id);
+      router.push(`/chat/${response.room.id}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not open chat room");
     }
   };
 
@@ -297,7 +318,7 @@ export default function ListingPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {session?.user.id !== listing.userId ? (
-                <Button className="w-full" size="lg">
+                <Button className="w-full" size="lg" onClick={handleStartChat}>
                   <MessageCircle className="size-4" />
                   Message seller
                 </Button>
