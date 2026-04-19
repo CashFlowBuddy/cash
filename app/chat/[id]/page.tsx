@@ -165,13 +165,13 @@ export default function ChatRoomPage() {
             </Link>
           </Button>
 
-          <Avatar className="size-10 shrink-0">
+          <Avatar className="size-10 shrink-0" onClick={() => router.push(`/users/${otherUser?.id}`)} style={{ cursor: "pointer" }}>
             <AvatarImage src={otherUser?.image ?? undefined} alt={otherUser?.name ?? "User"} />
             <AvatarFallback>{otherUser?.name?.charAt(0) ?? "U"}</AvatarFallback>
           </Avatar>
 
           <div className="min-w-0 flex-1">
-            <CardTitle className="text-base leading-tight truncate">
+            <CardTitle className="text-base leading-tight truncate" onClick={() => router.push(`/users/${otherUser?.id}`)} style={{ cursor: "pointer" }}>
               {otherUser?.name ?? "User"}
             </CardTitle>
             <p className="text-xs text-muted-foreground truncate mt-0.5">
