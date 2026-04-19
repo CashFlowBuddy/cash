@@ -180,7 +180,7 @@ export default function ChatRoomPage() {
           </div>
         </div>
         <Button asChild type="button" variant="ghost">
-          <Link href={`/${room?.forListing?.id}`} target="_blank" rel="noopener noreferrer">
+          <Link href={`/${room?.forListing?.url}`} target="_blank" rel="noopener noreferrer">
             Open listing
             <SquareArrowOutUpRight className="size-5" />
           </Link>
