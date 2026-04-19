@@ -188,7 +188,7 @@ export default function ChatRoomPage() {
       </CardHeader>
 
       <CardContent className="space-y-3">
-        <div className="h-[55vh] overflow-y-auto rounded-md border p-3 space-y-2 bg-muted/20">
+        <div className=" overflow-y-auto space-y-2 h-[60vh]">
           {loading ? (
             <div className="h-full flex items-center justify-center">
               <Loader2 className="size-6 animate-spin text-muted-foreground" />
