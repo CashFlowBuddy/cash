@@ -300,10 +300,10 @@ export default function AdminDashboard() {
                 <tbody>
                   {listings.map((item) => (
                     <tr key={item.id} className="border-b last:border-b-0">
-                      <td className="p-3">{item.title}</td>
+                      <td className="m-3 line-clamp-2">{item.title}</td>
                       <td className="p-3">{item.user?.name ?? "Unknown"}</td>
                       <td className="p-3">{item.category}</td>
-                      <td className="p-3">${item.discountedPrice ?? item.price}</td>
+                      <td className="p-3">{item.discountedPrice ?? item.price} Ft</td>
                       <td className="p-3">
                         <Badge variant="outline">{STATUS_LABELS[item.status] ?? item.status}</Badge>
                       </td>

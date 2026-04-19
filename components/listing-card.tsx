@@ -113,9 +113,9 @@ export function ListingCard({
       <CardContent className="p-3">
         <Link href={href} className="block space-y-1.5">
           <div className="flex items-start justify-between gap-2">
-            <h3 className={`font-medium text-sm line-clamp-1 flex items-center gap-1 ${listing.status === "FROZEN" ? "text-blue-400" : ""}`}>
+            <h3 className={`font-medium text-sm flex items-center gap-1 ${listing.status === "FROZEN" ? "text-blue-400" : ""}`}>
               {listing.status === "FROZEN" && <Snowflake className="size-4 shrink-0" />}
-              {listing.title}
+              <span className="line-clamp-2">{listing.title}</span>
             </h3>
             <Badge variant="outline" className="text-[10px] shrink-0">
               {CATEGORY_LABELS[listing.category]}
