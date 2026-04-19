@@ -80,6 +80,47 @@ export function getMe(cookie?: string) {
   return request<User>("/users/me", { cookie });
 }
 
+export function getUsers(cookie?: string) {
+  return request<User[]>("/users", { cookie });
+}
+
+export function updateUserRoleByAdmin(userId: string, role: "USER" | "ADMIN", cookie?: string) {
+  return request<User>(`/users/admin/${userId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ role }),
+    cookie,
+  });
+}
+
+export function deleteUserByAdmin(userId: string, cookie?: string) {
+  return request<User>(`/users/admin/${userId}`, {
+    method: "DELETE",
+    cookie,
+  });
+}
+
+export function getAdminListings(params?: { status?: string; cookie?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.status) qs.set("status", params.status);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return request<Listing[]>(`/listings/admin${query}`, { cookie: params?.cookie });
+}
+
+export function updateListingStatusByAdmin(listingId: string, status: string, cookie?: string) {
+  return request<Listing>(`/listings/${listingId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+    cookie,
+  });
+}
+
+export function deleteListingByAdmin(listingId: string, cookie?: string) {
+  return request<Listing>(`/listings/${listingId}`, {
+    method: "DELETE",
+    cookie,
+  });
+}
+
 export function updateUser(id: string, data: { name?: string }) {
   return request<User>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(data) });
 }

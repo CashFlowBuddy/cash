@@ -75,7 +75,7 @@ export default function MyProfilePage() {
   const joined = new Date(user.createdAt).toLocaleDateString();
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto">
+    <div className="space-y-6">
       <h1 className="text-3xl font-bold">My Profile</h1>
 
       <Card>
