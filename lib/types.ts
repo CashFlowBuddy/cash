@@ -41,6 +41,14 @@ export interface User {
   savedListings?: Listing[];
 }
 
+export interface PublicSeller {
+  id: string;
+  name: string;
+  image?: string | null;
+  createdAt: string;
+  listings?: Listing[];
+}
+
 export interface Listing {
   id: string;
   title: string;
