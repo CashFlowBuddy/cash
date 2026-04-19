@@ -91,7 +91,7 @@ export default function NewListingPage() {
   }
 
   return (
-    <div className="max-w-xl mx-auto p-6">
+    <div className="space-y-6">
       <h1 className="text-3xl font-bold mb-6">New Listing</h1>
 
       <form onSubmit={handleSubmit} className="space-y-5">
