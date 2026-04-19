@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Send } from "lucide-react";
+import { ArrowLeft, Loader2, Send, SquareArrowOutUpRight } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth-provider";
@@ -157,7 +157,7 @@ export default function ChatRoomPage() {
 
   return (
     <Card>
-      <CardHeader className="border-b pb-4">
+      <CardHeader className="border-b flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button asChild type="button" variant="ghost" size="icon" className="md:hidden shrink-0">
             <Link href="/chat">
@@ -179,6 +179,12 @@ export default function ChatRoomPage() {
             </p>
           </div>
         </div>
+        <Button asChild type="button" variant="ghost">
+          <Link href={`/${room?.forListing?.id}`} target="_blank" rel="noopener noreferrer">
+            Open listing
+            <SquareArrowOutUpRight className="size-5" />
+          </Link>
+        </Button>
       </CardHeader>
 
       <CardContent className="space-y-3">
