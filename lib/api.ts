@@ -1,4 +1,4 @@
-import type { Listing, Picture, ChatRoom, User } from "./types";
+import type { Listing, Picture, ChatRoom, PublicSeller, User } from "./types";
 
 const BASE = "/api";
 
@@ -78,6 +78,10 @@ export function getMyListings(cookie?: string) {
 
 export function getMe(cookie?: string) {
   return request<User>("/users/me", { cookie });
+}
+
+export function getUserById(id: string, cookie?: string) {
+  return request<PublicSeller>(`/users/${id}`, { cookie });
 }
 
 export function getUsers(cookie?: string) {
