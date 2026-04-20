@@ -45,6 +45,7 @@ export interface PublicSeller {
   id: string;
   name: string;
   image?: string | null;
+  role?: UserRole;
   createdAt: string;
   listings?: Listing[];
 }

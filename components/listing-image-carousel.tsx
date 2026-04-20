@@ -68,7 +68,7 @@ export function ListingImageCarousel({
         <CarouselContent >
           {imageUrls.map((url, index) => (
             <CarouselItem key={url + index}>
-              <div className="aspect-video w-full rounded-xl border bg-muted overflow-hidden">
+              <div className="aspect-square md:aspect-video w-full rounded-xl border bg-muted overflow-hidden">
                 <img
                   src={url}
                   alt={`${title} image ${index + 1}`}
