@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 
@@ -10,6 +11,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -18,6 +20,7 @@ export default function RegisterPage() {
     try {
       const { data, error } = await authClient.signUp.email({ name, email, password, callbackURL: "/" });
       if (error) throw error;
+      router.push("/");
     } catch (err: any) {
       setError(err?.message ?? "Registration failed");
     } finally {
