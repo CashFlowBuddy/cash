@@ -6,6 +6,7 @@ import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth-provider";
+import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -305,7 +306,7 @@ export default function AdminDashboard() {
                       <td className="p-3">{item.category}</td>
                       <td className="p-3">{item.discountedPrice ?? item.price} Ft</td>
                       <td className="p-3">
-                        <Badge variant="outline">{STATUS_LABELS[item.status] ?? item.status}</Badge>
+                        <StatusBadge status={item.status} />
                       </td>
                       <td className="p-3">
                         <div className="flex items-center gap-2">

@@ -17,7 +17,7 @@ import {
 import { createChatRoom, getListing, saveListing, unsaveListing, updateListing } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type { Listing } from "@/lib/types";
-import { CATEGORY_LABELS, STATUS_LABELS } from "@/lib/types";
+import { CATEGORY_LABELS } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
 import { ListingImageCarousel } from "@/components/listing-image-carousel";
 
@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatusBadge } from "@/components/status-badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EditListingDialog } from "@/components/edit-listing-dialog";
@@ -168,7 +169,6 @@ export default function ListingPage() {
   };
 
   const categoryLabel = listing ? CATEGORY_LABELS[listing.category] ?? listing.category : "";
-  const statusLabel = listing ? STATUS_LABELS[listing.status] ?? listing.status : "";
   const postedDate = useMemo(() => {
     if (!listing) return "";
     return new Intl.DateTimeFormat("hu-HU", {
@@ -231,7 +231,7 @@ export default function ListingPage() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="secondary">{categoryLabel}</Badge>
-                    <Badge variant="outline">{statusLabel}</Badge>
+                    <StatusBadge status={listing.status} />
                   </div>
                   <CardTitle className={`text-2xl md:text-3xl leading-tight flex items-center gap-2 ${listing.status === "FROZEN" ? "text-blue-400" : ""}`}>
                     {listing.status === "FROZEN" && <Snowflake className="size-6 shrink-0" />}

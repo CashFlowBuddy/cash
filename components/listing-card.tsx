@@ -4,6 +4,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
+import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Listing } from "@/lib/types";
@@ -88,12 +89,10 @@ export function ListingCard({
           )}
 
           {listing.status !== "AVAILABLE" && (
-            <Badge
-              variant="secondary"
+            <StatusBadge
+              status={listing.status}
               className="absolute top-2 left-2 text-xs"
-            >
-              {listing.status}
-            </Badge>
+            />
           )}
         </Link>
 
