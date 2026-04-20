@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowLeft,
+  BadgeCheck,
   Clock3,
   Heart,
   MessageCircle,
@@ -124,6 +125,18 @@ export default function ListingPage() {
       await updateListing(listing.id, { status: nextStatus });
       setListing((current) => current ? { ...current, status: nextStatus } : current);
       toast.success(nextStatus === "FROZEN" ? "Listing frozen" : "Listing unfrozen");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update listing status");
+    }
+  };
+
+  const handleToggleSold = async () => {
+    if (!listing) return;
+    const nextStatus = listing.status === "SOLD" ? "AVAILABLE" : "SOLD";
+    try {
+      await updateListing(listing.id, { status: nextStatus });
+      setListing((current) => current ? { ...current, status: nextStatus } : current);
+      toast.success(nextStatus === "SOLD" ? "Listing marked as sold" : "Listing marked as available");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not update listing status");
     }
@@ -326,9 +339,15 @@ export default function ListingPage() {
                   session?.user && (session.user.id === listing.userId) && (
                     <>
                       <Button className="w-full bg-blue-400 hover:bg-blue-500 text-white" size="lg"
-                      onClick={handleToggleFreeze}>
+                      onClick={handleToggleFreeze} disabled={listing.status !== "AVAILABLE" && listing.status !== "FROZEN"}>
                         <Snowflake className="size-4" />
                         {listing.status === "FROZEN" ? "Unfreeze" : "Freeze"}
+                      </Button>
+                      <Button
+                        className="w-full bg-purple-600 hover:bg-purple-700 text-white" size="lg"
+                        onClick={handleToggleSold} disabled={listing.status === "PENDING" || listing.status === "ARCHIVED"}>
+                        <BadgeCheck className="size-4" />
+                        {listing.status === "SOLD" ? "Mark as available" : "Mark as sold"}
                       </Button>
                       <Button className="w-full" size="lg" onClick={() => setEditOpen(true)}>
                         <SquarePen className="size-4" />

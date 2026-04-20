@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Pencil, Snowflake, Trash2 } from "lucide-react";
+import { BadgeCheck, Loader2, Pencil, Snowflake, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { ListingCard } from "@/components/listing-card";
@@ -24,6 +24,7 @@ export default function MyListingsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [freezingId, setFreezingId] = useState<string | null>(null);
+  const [sellingId, setSellingId] = useState<string | null>(null);
   const [editListing, setEditListing] = useState<Listing | null>(null);
 
   useEffect(() => {
@@ -40,6 +41,20 @@ export default function MyListingsPage() {
     }
     load();
   }, []);
+
+  async function handleMarkSold(listing: Listing) {
+    setSellingId(listing.id);
+    const nextStatus = listing.status === "SOLD" ? "AVAILABLE" : "SOLD";
+    try {
+      const updated = await updateListing(listing.id, { status: nextStatus });
+      setListings((prev) => prev.map((l) => (l.id === listing.id ? { ...l, status: updated.status } : l)));
+      toast.success(nextStatus === "SOLD" ? "Listing marked as sold" : "Listing marked as available");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update listing");
+    } finally {
+      setSellingId(null);
+    }
+  }
 
   async function handleFreeze(listing: Listing) {
     setFreezingId(listing.id);
@@ -102,6 +117,20 @@ export default function MyListingsPage() {
                   onClick={() => setEditListing(listing)}
                 >
                   <Pencil className="size-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant={listing.status === "SOLD" ? "default" : "secondary"}
+                  className="size-8"
+                  disabled={sellingId === listing.id || listing.status === "PENDING" || listing.status === "ARCHIVED"}
+                  onClick={() => handleMarkSold(listing)}
+                  title={listing.status === "SOLD" ? "Mark as available" : "Mark as sold"}
+                >
+                  {sellingId === listing.id ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <BadgeCheck className="size-4" />
+                  )}
                 </Button>
                 <Button
                   size="icon"
