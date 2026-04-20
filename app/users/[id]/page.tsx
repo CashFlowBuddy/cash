@@ -86,12 +86,12 @@ export default function SellerPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4 min-w-0">
-            <Avatar className="size-16 sm:size-20">
+            <Avatar className="size-16 sm:size-25">
               <AvatarImage src={seller.image ?? undefined} alt={seller.name} />
               <AvatarFallback className="text-xl">{initial}</AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="text-xl font-semibold truncate">{seller.name || "Unknown seller"}</p>
+              <p className="text-xl font-semibold truncate">{seller.name || "Unknown seller"} {seller.role && seller.role === "ADMIN" && <span className="text-sm text-muted-foreground ml-1">| Admin</span>}</p>
               <p className="text-sm text-muted-foreground">Member since {joinedDate}</p>
             </div>
           </div>
