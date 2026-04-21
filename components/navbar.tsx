@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useState, useEffect, Suspense } from "react";
-import { authClient } from "@/lib/auth-client";
+import { useState, Suspense } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +30,7 @@ import {
 } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSignOut } from "@/hooks/use-sign-out";
 import { ModeToggle } from "./theme-toggle";
 
 function SearchBar({ onFocus }: { onFocus: (isFocused: boolean) => void }) {
@@ -66,6 +66,7 @@ function SearchBar({ onFocus }: { onFocus: (isFocused: boolean) => void }) {
 export function Navbar() {
   const pathname = usePathname();
   const { user, isPending, isAdmin } = useAuth();
+  const signOut = useSignOut();
   const [open, setOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const isMobile = useIsMobile();
@@ -83,7 +84,7 @@ export function Navbar() {
   ];
 
   async function handleSignOut() {
-    await authClient.signOut();
+    await signOut();
   }
 
   function onFocus(focused: boolean) {

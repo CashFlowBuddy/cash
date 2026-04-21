@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSignOut } from "@/hooks/use-sign-out";
 import {
   User,
   Package,
@@ -21,14 +21,13 @@ import {
 
 export function ProfileSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { user, isPending, isAdmin } = useAuth();
+  const signOut = useSignOut();
   const isMobile = useIsMobile();
   const initial = user?.name?.charAt(0)?.toUpperCase() ?? "";
 
   async function handleSignOut() {
-    await authClient.signOut();
-    router.push("/");
+    await signOut();
   }
 
   const sidebarLinks = [
