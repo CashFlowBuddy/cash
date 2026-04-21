@@ -136,21 +136,10 @@ export default function ChatRoomPage() {
     }, 1000);
   };
 
-  if (isPending) {
+  if (isPending || !user) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 flex justify-center">
         <Loader2 className="size-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center space-y-3">
-        <h1 className="text-2xl font-semibold">Please sign in to open chats</h1>
-        <Button asChild>
-          <Link href="/auth/login">Go to login</Link>
-        </Button>
       </div>
     );
   }
@@ -210,7 +199,7 @@ export default function ChatRoomPage() {
                       ownMessage ? "bg-primary text-primary-foreground" : "bg-background border"
                     }`}
                   >
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    <p className="text-sm whitespace-pre-wrap wrap-break-word">{message.content}</p>
                     <p className="text-[10px] opacity-70 mt-1 text-right">
                       {messageDate.toLocaleString("hu-HU")}
                     </p>
