@@ -1,14 +1,15 @@
 "use client";
 
 import { ChatRoomListPanel } from "@/components/chat-room-list-panel";
+import { useParams } from "next/navigation";
 
 export function ChatLayoutShell({
   children,
-  selectedRoomId,
 }: Readonly<{
   children: React.ReactNode;
-  selectedRoomId?: string;
 }>) {
+  const params = useParams<{ id: string }>();
+  const selectedRoomId = params?.id;
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 grid grid-cols-1 md:grid-cols-[340px_1fr] gap-4">
       <ChatRoomListPanel

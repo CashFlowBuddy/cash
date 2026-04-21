@@ -5,10 +5,8 @@ import { redirect } from "next/navigation";
 
 export default async function ChatLayout({
   children,
-  params,
 }: Readonly<{
   children: React.ReactNode;
-  params: Promise<{ id?: string }>;
 }>) {
   const cookie = (await headers()).get("cookie") ?? "";
   const { data: session, error } = await authClient.getSession({
@@ -19,9 +17,7 @@ export default async function ChatLayout({
     redirect("/auth/login");
   }
 
-  const { id } = await params;
-
   return (
-    <ChatLayoutShell selectedRoomId={id}>{children}</ChatLayoutShell>
+    <ChatLayoutShell>{children}</ChatLayoutShell>
   );
 }
