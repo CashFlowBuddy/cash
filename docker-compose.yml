@@ -1,13 +1,8 @@
 services:
-  cash:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: runner
+  portfolio:
+    build: .
     restart: unless-stopped
     ports:
-      - "3001:3001"
+      - "3500:3000"
     environment:
-      PORT: 3001
-    env_file:
-      - .env
+      - NODE_ENV=production
