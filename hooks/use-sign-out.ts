@@ -12,7 +12,7 @@ function getDefaultRedirectPath(pathname: string | null) {
     return "/auth/login";
   }
 
-  return "/";
+  return "/browse";
 }
 
 type SignOutOptions = {

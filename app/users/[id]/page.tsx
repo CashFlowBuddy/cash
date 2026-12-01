@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListingCard } from "@/components/listing-card";
 import { getUserById } from "@/lib/api";
+import { ReportButton } from "@/components/report-button";
 import type { PublicSeller } from "@/lib/types";
 
 export default function SellerPage() {
@@ -95,7 +96,16 @@ export default function SellerPage() {
               <p className="text-sm text-muted-foreground">Member since {joinedDate}</p>
             </div>
           </div>
-          <div className="text-sm text-muted-foreground">{listingCount} listing{listingCount === 1 ? "" : "s"}</div>
+          <div className="flex items-center gap-3">
+            <div className="text-sm text-muted-foreground">{listingCount} listing{listingCount === 1 ? "" : "s"}</div>
+            <ReportButton
+              targetType="USER"
+              targetId={seller.id}
+              label="Report user"
+              title="Report this seller"
+              variant="icon"
+            />
+          </div>
         </CardContent>
       </Card>
 

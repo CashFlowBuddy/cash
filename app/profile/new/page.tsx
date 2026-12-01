@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { ImagePlus, CheckCircle2, Loader2, Save, X } from "lucide-react";
 import { toast } from "sonner";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,19 +18,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createListing, uploadListingImage } from "@/lib/api";
-import { LISTING_CATEGORIES, CATEGORY_LABELS } from "@/lib/types";
+import { useCategories } from "@/components/categories-provider";
 import Image from "next/image";
 
 export default function NewListingPage() {
   const router = useRouter();
+  const { categories, loading: categoriesLoading } = useCategories();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [subcategoryId, setSubcategoryId] = useState("");
   const [price, setPrice] = useState("");
   const [images, setImages] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [published, setPublished] = useState<{ url: string; draft: boolean } | null>(null);
+
+  const selectedCategory = categories.find((c) => c.id === categoryId);
+  const subcategories = selectedCategory?.subcategories ?? [];
 
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
@@ -56,9 +63,9 @@ export default function NewListingPage() {
     setPreviews((prev) => prev.filter((_, i) => i !== index));
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent, asDraft = false) {
     e.preventDefault();
-    if (!title || !description || !category || !price) {
+    if (!title || !description || !categoryId || !price) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -73,21 +80,49 @@ export default function NewListingPage() {
       const listing = await createListing({
         title,
         description,
-        category,
+        categoryId,
+        ...(subcategoryId ? { subcategoryId } : {}),
         price: priceNum,
+        ...(asDraft ? { draft: true } : {}),
       });
 
       for (const file of images) {
         await uploadListingImage(listing.id, file);
       }
 
-      toast.success("Listing created!");
-      router.push(`/${listing.url}`);
+      toast.success(asDraft ? "Draft saved" : "Listing created!");
+      setPublished({ url: `/${listing.url}`, draft: Boolean(asDraft) });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to create listing");
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (published) {
+    return (
+      <div className="mx-auto max-w-lg py-16 text-center space-y-4">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10">
+          <CheckCircle2 className="size-7 text-primary" />
+        </div>
+        <h1 className="text-2xl font-bold">
+          {published.draft ? "Draft saved" : "Listing published"}
+        </h1>
+        <p className="text-muted-foreground">
+          {published.draft
+            ? "Finish it whenever you like — it's waiting in your listings."
+            : "Your listing is now in review. It will be publicly visible once an admin approves it."}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Button asChild>
+            <Link href={published.url}>View listing</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/profile/my-listings">My listings</Link>
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -117,20 +152,55 @@ export default function NewListingPage() {
           />
         </div>
 
-        <div className="space-y-1.5">
-          <Label>Category *</Label>
-          <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select a category" />
-            </SelectTrigger>
-            <SelectContent>
-              {LISTING_CATEGORIES.map((cat) => (
-                <SelectItem key={cat} value={cat}>
-                  {CATEGORY_LABELS[cat]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label>Category *</Label>
+            <Select
+              value={categoryId}
+              onValueChange={(value) => {
+                setCategoryId(value);
+                setSubcategoryId("");
+              }}
+              disabled={categoriesLoading}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Subcategory</Label>
+            <Select
+              value={subcategoryId}
+              onValueChange={setSubcategoryId}
+              disabled={!selectedCategory || subcategories.length === 0}
+            >
+              <SelectTrigger>
+                <SelectValue
+                  placeholder={
+                    subcategories.length === 0
+                      ? "No subcategories"
+                      : "Optional"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {subcategories.map((sub) => (
+                  <SelectItem key={sub.id} value={sub.id}>
+                    {sub.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="space-y-1.5">
@@ -182,10 +252,22 @@ export default function NewListingPage() {
           </div>
         </div>
 
-        <Button type="submit" disabled={submitting} className="w-full">
-          {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {submitting ? "Creating..." : "Create Listing"}
-        </Button>
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1"
+            disabled={submitting}
+            onClick={(event) => handleSubmit(event, true)}
+          >
+            {submitting && <Save className="mr-2 h-4 w-4 animate-spin" />}
+            Save as draft
+          </Button>
+          <Button type="submit" className="flex-1" disabled={submitting}>
+            {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {submitting ? "Publishing..." : "Publish listing"}
+          </Button>
+        </div>
       </form>
     </div>
   );

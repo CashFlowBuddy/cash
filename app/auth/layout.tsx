@@ -1,7 +1,9 @@
 "use client";
 
-import Dither from '@/components/Dither';
+import dynamic from 'next/dynamic';
 import React from 'react';
+
+const Dither = dynamic(() => import('@/components/Dither'), { ssr: false });
 
 export default function AuthLayout({
   children,
@@ -9,7 +11,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-[calc(100dvh-57px)] overflow-hidden bg-zinc-50 dark:bg-black">
+    <div className="relative min-h-[calc(100dvh-57px)] overflow-hidden bg-muted/40 dark:bg-background">
       <div className="pointer-events-none absolute inset-0">
         <Dither
           waveColor={[0.5, 0.5, 0.5]}

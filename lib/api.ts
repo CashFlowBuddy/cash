@@ -1,4 +1,4 @@
-import type { Listing, Picture, ChatRoom, PublicSeller, User, Message } from "./types";
+import type { Listing, Picture, ChatRoom, PublicSeller, User, Message, Category, SubcategoryRef, ListingSort, PaginatedListings, AdminStats, Report, Offer, AdminAction } from "./types";
 
 const BASE = "/api";
 
@@ -32,14 +32,85 @@ async function request<T>(
 
 export function getListings(params?: {
   category?: string;
+  subcategory?: string;
   search?: string;
+  sort?: ListingSort;
+  minPrice?: number;
+  maxPrice?: number;
+  page?: number;
+  pageSize?: number;
   cookie?: string;
-}) {
+}): Promise<PaginatedListings> {
   const qs = new URLSearchParams();
   if (params?.category) qs.set("category", params.category);
+  if (params?.subcategory) qs.set("subcategory", params.subcategory);
   if (params?.search) qs.set("search", params.search);
+  if (params?.sort) qs.set("sort", params.sort);
+  if (params?.minPrice !== undefined) qs.set("minPrice", String(params.minPrice));
+  if (params?.maxPrice !== undefined) qs.set("maxPrice", String(params.maxPrice));
+  if (params?.page !== undefined) qs.set("page", String(params.page));
+  if (params?.pageSize !== undefined) qs.set("pageSize", String(params.pageSize));
   const query = qs.toString() ? `?${qs}` : "";
-  return request<Listing[]>(`/listings${query}`, { cookie: params?.cookie });
+  return request<PaginatedListings>(`/listings${query}`, { cookie: params?.cookie });
+}
+
+export function getSimilarListings(idOrUrl: string) {
+  return request<Listing[]>(`/listings/${encodeURIComponent(idOrUrl)}/similar`);
+}
+
+export function renewListing(listingId: string) {
+  return request<Listing>(`/listings/${listingId}/renew`, { method: "POST" });
+}
+
+export function getCategories(cookie?: string) {
+  return request<Category[]>("/categories", { cookie });
+}
+
+export function getAdminCategories(cookie?: string) {
+  return request<Category[]>("/categories/admin", { cookie });
+}
+
+export function createCategory(data: { label: string; slug?: string; order?: number }) {
+  return request<Category>("/categories", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateCategory(id: string, data: { label?: string; order?: number; active?: boolean }) {
+  return request<Category>(`/categories/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function reorderCategory(id: string, data: { order?: number; swapId?: string }) {
+  return request<{ ok: boolean }>(`/categories/${id}/reorder`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteCategory(id: string) {
+  return request<{ ok: boolean }>(`/categories/${id}`, { method: "DELETE" });
+}
+
+export function createSubcategory(categoryId: string, data: { label: string; slug?: string; order?: number }) {
+  return request<SubcategoryRef>(`/categories/${categoryId}/subcategories`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateSubcategory(id: string, data: { label?: string; order?: number; active?: boolean }) {
+  return request<SubcategoryRef>(`/subcategories/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteSubcategory(id: string) {
+  return request<{ ok: boolean }>(`/subcategories/${id}`, { method: "DELETE" });
 }
 
 export function getListing(id: string, cookie?: string) {
@@ -110,12 +181,123 @@ export function getAdminListings(params?: { status?: string; cookie?: string }) 
   return request<Listing[]>(`/listings/admin${query}`, { cookie: params?.cookie });
 }
 
-export function updateListingStatusByAdmin(listingId: string, status: string, cookie?: string) {
+export function updateListingStatusByAdmin(listingId: string, status: string, statusReason?: string, cookie?: string) {
   return request<Listing>(`/listings/${listingId}`, {
     method: "PATCH",
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({ status, ...(statusReason ? { statusReason } : {}) }),
     cookie,
   });
+}
+
+export function bulkUpdateListingStatus(ids: string[], status: string) {
+  return request<{ updated: number }>("/listings/admin/bulk", {
+    method: "PATCH",
+    body: JSON.stringify({ ids, status }),
+  });
+}
+
+export function getAdminStats(cookie?: string) {
+  return request<AdminStats>("/users/admin/stats", { cookie });
+}
+
+// ─── Bans ─────────────────────────────────────────────────────
+
+export function banUser(userId: string, reason: string) {
+  return request<{ ok: boolean; listingsArchived: number }>(`/users/admin/${userId}/ban`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export function unbanUser(userId: string) {
+  return request<{ ok: boolean }>(`/users/admin/${userId}/unban`, { method: "POST" });
+}
+
+// ─── Reports ──────────────────────────────────────────────────
+
+export function createReport(data: {
+  targetType: "LISTING" | "USER" | "CHAT";
+  targetId: string;
+  reasonCategory:
+    | "SCAM"
+    | "PROHIBITED_ITEM"
+    | "WRONG_CATEGORY"
+    | "SPAM"
+    | "HARASSMENT"
+    | "OFF_PLATFORM_PAYMENT"
+    | "OTHER";
+  reason?: string;
+}) {
+  return request<Report>("/reports", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function getAdminChatTranscript(roomId: string) {
+  return request<{
+    id: string;
+    users: Array<Pick<User, "id" | "name" | "image">>;
+    forListing?: {
+      id: string;
+      title: string;
+      url: string;
+      price: number;
+      pictures?: Array<{ url: string }>;
+    } | null;
+    messages: Array<{
+      byUserId: string;
+      byUser?: { name: string } | null;
+      content: string;
+      createdAt: string;
+    }>;
+  }>(`/reports/admin/chat/${encodeURIComponent(roomId)}/messages`);
+}
+
+export function getAdminReports(status?: string, cookie?: string) {
+  const qs = status && status !== "ALL" ? `?status=${status}` : "";
+  return request<Report[]>(`/reports/admin${qs}`, { cookie });
+}
+
+export function resolveReport(id: string, status: "DISMISSED" | "ACTIONED", actionNote?: string) {
+  return request<Report>(`/reports/admin/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status, ...(actionNote ? { actionNote } : {}) }),
+  });
+}
+
+// ─── Offers ───────────────────────────────────────────────────
+
+export function getOffers(chatRoomId: string) {
+  return request<Offer[]>(`/offers?chatRoomId=${encodeURIComponent(chatRoomId)}`);
+}
+
+export function makeOffer(chatRoomId: string, amount: number) {
+  return request<Offer>("/offers", {
+    method: "POST",
+    body: JSON.stringify({ chatRoomId, amount }),
+  });
+}
+
+export function respondToOffer(offerId: string, action: "accept" | "decline") {
+  return request<Offer>(`/offers/${offerId}/${action}`, { method: "POST" });
+}
+
+export function counterOffer(offerId: string, amount: number) {
+  return request<Offer>(`/offers/${offerId}/counter`, {
+    method: "POST",
+    body: JSON.stringify({ amount }),
+  });
+}
+
+export function withdrawOffer(offerId: string) {
+  return request<Offer>(`/offers/${offerId}/withdraw`, { method: "POST" });
+}
+
+// ─── Audit log ────────────────────────────────────────────────
+
+export function getAuditLog(limit = 100, cookie?: string) {
+  return request<AdminAction[]>(`/admin/audit?limit=${limit}`, { cookie });
 }
 
 export function deleteListingByAdmin(listingId: string, cookie?: string) {
@@ -150,13 +332,30 @@ export function uploadAvatar(id: string, file: File) {
 export function createListing(data: {
   title: string;
   description: string;
-  category: string;
+  categoryId: string;
+  subcategoryId?: string;
   price: number;
+  draft?: boolean;
 }) {
   return request<Listing>("/listings", {
     method: "POST",
     body: JSON.stringify(data),
   });
+}
+
+export function reorderPictures(listingId: string, orderedIds: string[]) {
+  return request<Picture[]>("/pictures/reorder", {
+    method: "PATCH",
+    body: JSON.stringify({ listingId, orderedIds }),
+  });
+}
+
+export function getUserOnline(userId: string) {
+  return request<{ online: boolean }>(`/users/${userId}/online`);
+}
+
+export function getUserResponseTime(userId: string) {
+  return request<{ label: string | null }>(`/users/${userId}/response-time`);
 }
 
 export function uploadListingImage(listingId: string, file: File) {

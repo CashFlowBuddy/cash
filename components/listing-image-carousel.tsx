@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Store } from "lucide-react";
 
 import {
@@ -23,7 +24,10 @@ export function ListingImageCarousel({
   title,
   pictures,
 }: ListingImageCarouselProps) {
-  const imageUrls = pictures?.map((picture) => picture.url) ?? [];
+  const imageUrls = (pictures ?? [])
+    .slice()
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((picture) => picture.url);
   const [api, setApi] = useState<CarouselApi>();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -69,9 +73,13 @@ export function ListingImageCarousel({
           {imageUrls.map((url, index) => (
             <CarouselItem key={url + index}>
               <div className="aspect-square md:aspect-video w-full rounded-xl border bg-muted overflow-hidden">
-                <img
+                <Image
                   src={url}
                   alt={`${title} image ${index + 1}`}
+                  width={1200}
+                  height={900}
+                  sizes="(max-width: 768px) 100vw, 66vw"
+                  priority={index === 0}
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -101,9 +109,13 @@ export function ListingImageCarousel({
                   : "border-transparent hover:border-border"
               )}
             >
-              <img
+              <Image
                 src={url}
                 alt={`${title} thumbnail ${index + 1}`}
+                width={160}
+                height={90}
+                sizes="120px"
+                loading="lazy"
                 className="w-full h-full object-contain bg-muted"
               />
             </button>

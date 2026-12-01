@@ -2,14 +2,14 @@
 
 import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Listing } from "@/lib/types";
-import { CATEGORY_LABELS } from "@/lib/types";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, isPriceReduced } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 import { saveListing, unsaveListing } from "@/lib/api";
 import { Heart, Snowflake, Store } from "lucide-react";
@@ -17,17 +17,18 @@ import { toast } from "sonner";
 
 interface ListingCardProps {
   listing: Listing;
+  /** Renders a smaller card (used in horizontal strips). */
+  compact?: boolean;
 }
 
 export function ListingCard({
   listing,
+  compact = false,
 }: ListingCardProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
 
   const mainImage = listing.pictures?.[0]?.url;
-  const hasDiscount =
-    listing.discountedPrice != null && listing.discountedPrice < listing.price;
   const href = `/${listing.url}`;
 
   const [saving, setSaving] = useState(false);
@@ -69,14 +70,18 @@ export function ListingCard({
   };
 
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-md py-0 gap-0">
-      <div className="relative aspect-4/3 bg-muted overflow-hidden">
+    <Card className="group overflow-hidden py-0 gap-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+      <div className={`relative ${compact ? "aspect-square" : "aspect-4/3"} bg-muted overflow-hidden`}>
         <Link href={href} className="block h-full">
           {mainImage ? (
-            <img
+            <Image
               src={mainImage}
               alt={listing.title}
-              className="object-contain w-full h-full transition-transform group-hover:scale-105"
+              width={compact ? 320 : 480}
+              height={compact ? 320 : 360}
+              sizes={compact ? "200px" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
+              loading={compact ? "lazy" : undefined}
+              className="object-contain w-full h-full transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-sm">
@@ -109,28 +114,41 @@ export function ListingCard({
         </Button>
       </div>
 
-      <CardContent className="p-3">
+      <CardContent className={compact ? "p-2" : "p-3"}>
         <Link href={href} className="block space-y-1.5">
           <div className="flex items-start justify-between gap-2">
-            <h3 className={`font-medium text-sm flex items-center gap-1 ${listing.status === "FROZEN" ? "text-blue-400" : ""}`}>
+            <h3 className={`font-medium text-sm flex items-center gap-1 ${listing.status === "FROZEN" ? "text-muted-foreground" : ""}`}>
               {listing.status === "FROZEN" && <Snowflake className="size-4 shrink-0" />}
               <span className="line-clamp-2">{listing.title}</span>
             </h3>
-            <Badge variant="outline" className="text-[10px] shrink-0">
-              {CATEGORY_LABELS[listing.category]}
-            </Badge>
+            {!compact && (
+              <Badge variant="outline" className="text-[10px] shrink-0">
+                {listing.subcategory?.label ?? listing.category?.label ?? "Uncategorized"}
+              </Badge>
+            )}
           </div>
-          <p className="text-xs text-muted-foreground line-clamp-1">
-            {listing.description}
-          </p>
+          {!compact && (
+            <p className="text-xs text-muted-foreground line-clamp-1">
+              {listing.description}
+            </p>
+          )}
           <div className="flex items-baseline gap-2 pt-1">
-            {hasDiscount && listing.discountedPrice != null ? (
+            {listing.acceptedOfferPrice != null ? (
               <>
                 <span className="font-bold text-primary">
-                  {formatPrice(listing.discountedPrice)}
+                  {formatPrice(listing.acceptedOfferPrice)}
+                </span>
+                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-semibold text-primary">
+                  Agreed
+                </span>
+              </>
+            ) : isPriceReduced(listing) ? (
+              <>
+                <span className="font-bold text-primary">
+                  {formatPrice(listing.price)}
                 </span>
                 <span className="text-xs text-muted-foreground line-through">
-                  {formatPrice(listing.price)}
+                  {formatPrice(listing.previousPrice as number)}
                 </span>
               </>
             ) : (

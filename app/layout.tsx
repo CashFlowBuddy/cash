@@ -4,6 +4,8 @@ import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
+import { CategoriesProvider } from "@/components/categories-provider";
+import { SocketProvider } from "@/components/socket-provider";
 import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
@@ -37,9 +39,13 @@ export default function RootLayout({
           enableSystem
           >
           <AuthProvider>
-            <Navbar/>
-            {children}
-            <Toaster richColors position="top-center" />
+            <CategoriesProvider>
+              <SocketProvider>
+                <Navbar/>
+                {children}
+                <Toaster richColors position="top-center" />
+              </SocketProvider>
+            </CategoriesProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, Loader2, Pencil, Snowflake, Trash2 } from "lucide-react";
+import { BadgeCheck, Loader2, Pencil, Send, Snowflake, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { ListingCard } from "@/components/listing-card";
@@ -70,6 +70,19 @@ export default function MyListingsPage() {
     }
   }
 
+  async function handlePublish(listing: Listing) {
+    setFreezingId(listing.id);
+    try {
+      const updated = await updateListing(listing.id, { status: "PENDING" });
+      setListings((prev) => prev.map((l) => (l.id === listing.id ? { ...l, status: updated.status } : l)));
+      toast.success("Listing submitted for review");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to publish listing");
+    } finally {
+      setFreezingId(null);
+    }
+  }
+
   async function handleDelete(id: string) {
     setDeletingId(id);
     try {
@@ -110,6 +123,22 @@ export default function MyListingsPage() {
             <div key={listing.id} className="relative group">
               <ListingCard listing={listing} />
               <div className="absolute bottom-2 right-2 flex gap-1">
+                {listing.status === "DRAFT" && (
+                  <Button
+                    size="icon"
+                    variant="default"
+                    className="size-8"
+                    disabled={freezingId === listing.id}
+                    onClick={() => handlePublish(listing)}
+                    title="Publish (submit for review)"
+                  >
+                    {freezingId === listing.id ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Send className="size-4" />
+                    )}
+                  </Button>
+                )}
                 <Button
                   size="icon"
                   variant="secondary"
@@ -122,7 +151,7 @@ export default function MyListingsPage() {
                   size="icon"
                   variant={listing.status === "SOLD" ? "default" : "secondary"}
                   className="size-8"
-                  disabled={sellingId === listing.id || listing.status === "PENDING" || listing.status === "ARCHIVED"}
+                  disabled={sellingId === listing.id || listing.status === "PENDING" || listing.status === "ARCHIVED" || listing.status === "DRAFT"}
                   onClick={() => handleMarkSold(listing)}
                   title={listing.status === "SOLD" ? "Mark as available" : "Mark as sold"}
                 >
@@ -132,19 +161,21 @@ export default function MyListingsPage() {
                     <BadgeCheck className="size-4" />
                   )}
                 </Button>
-                <Button
-                  size="icon"
-                  variant={listing.status === "FROZEN" ? "default" : "secondary"}
-                  className="size-8"
-                  disabled={freezingId === listing.id}
-                  onClick={() => handleFreeze(listing)}
-                >
-                  {freezingId === listing.id ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Snowflake className="size-4" />
-                  )}
-                </Button>
+                {listing.status !== "DRAFT" && (
+                  <Button
+                    size="icon"
+                    variant={listing.status === "FROZEN" ? "default" : "secondary"}
+                    className="size-8"
+                    disabled={freezingId === listing.id}
+                    onClick={() => handleFreeze(listing)}
+                  >
+                    {freezingId === listing.id ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Snowflake className="size-4" />
+                    )}
+                  </Button>
+                )}
                 <Button
                   size="icon"
                   variant="destructive"

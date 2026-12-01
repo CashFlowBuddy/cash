@@ -3,11 +3,16 @@ import type { Metadata } from "next";
 type ListingMetadataResponse = {
   title?: string;
   description?: string;
+  pictures?: Array<{ url: string }>;
+  price?: number;
 };
 
+const FALLBACK_TITLE = "Listing | CashFlowBuddy";
+const FALLBACK_DESCRIPTION = "A marketplace for buying and selling used items.";
+
 const FALLBACK_METADATA: Metadata = {
-  title: "Listing | CashFlowBuddy",
-  description: "A marketplace for buying and selling used items.",
+  title: FALLBACK_TITLE,
+  description: FALLBACK_DESCRIPTION,
 };
 
 async function fetchListingMetadata(slug: string): Promise<ListingMetadataResponse | null> {
@@ -43,13 +48,40 @@ export async function generateMetadata({
   }
 
   const trimmedDescription = listing.description?.trim();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const ogImage = listing.pictures?.[0]?.url
+    ? new URL(listing.pictures[0].url, process.env.API_URL).href
+    : undefined;
 
   return {
     title: `${listing.title} | CashFlowBuddy`,
     description:
       trimmedDescription && trimmedDescription.length > 0
         ? trimmedDescription
-        : FALLBACK_METADATA.description,
+        : FALLBACK_DESCRIPTION,
+    openGraph: {
+      title: listing.title,
+      description: trimmedDescription || FALLBACK_DESCRIPTION,
+      type: "website",
+      url: `${siteUrl}/${encodeURIComponent(slug)}`,
+      ...(ogImage
+        ? {
+            images: [
+              {
+                url: ogImage,
+                width: 1200,
+                height: 900,
+                alt: listing.title,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: ogImage ? "summary_large_image" : "summary",
+      title: listing.title,
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
   };
 }
 

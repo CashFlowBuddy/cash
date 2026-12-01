@@ -1,9 +1,13 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { Github } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -18,11 +22,13 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error } = await authClient.signUp.email({ name, email, password, callbackURL: "/" });
+      const { error } = await authClient.signUp.email({ name, email, password, callbackURL: "/browse" });
       if (error) throw error;
-      router.push("/");
-    } catch (err: any) {
-      setError(err?.message ?? "Registration failed");
+      router.push("/browse");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : ((err as { message?: string })?.message ?? "Registration failed"),
+      );
     } finally {
       setLoading(false);
     }
@@ -32,70 +38,82 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error } = await authClient.signIn.social({ provider: "github", callbackURL: "/" });
-      if (error) throw error;
-    } catch (err: any) {
-      setError(err?.message ?? "GitHub signup failed");
+      await authClient.signIn.social({ provider: "github", callbackURL: "/browse" });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : ((err as { message?: string })?.message ?? "GitHub signup failed"),
+      );
       setLoading(false);
     }
   }
 
   return (
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-sm">
-        <h1 className="text-2xl font-semibold mb-4 text-black dark:text-zinc-50">
-          Create your account
-        </h1>
-        {error && (
-          <div className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</div>
-        )}
-        <form className="space-y-3" onSubmit={handleRegister}>
-          <input
+    <div className="rounded-2xl border bg-card p-6 text-card-foreground shadow-sm">
+      <h1 className="mb-1 text-2xl font-semibold">Create your account</h1>
+      <p className="mb-6 text-sm text-muted-foreground">
+        Join the marketplace and list your first item in minutes.
+      </p>
+      {error && (
+        <div className="mb-3 text-sm text-destructive">{error}</div>
+      )}
+      <form className="space-y-4" onSubmit={handleRegister}>
+        <div className="space-y-2">
+          <Label htmlFor="name">Name</Label>
+          <Input
+            id="name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name"
-            className="w-full rounded-md border px-3 py-2 bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-black dark:text-zinc-50"
+            placeholder="Jane Doe"
+            autoComplete="name"
             required
           />
-          <input
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
-            className="w-full rounded-md border px-3 py-2 bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-black dark:text-zinc-50"
+            placeholder="you@example.com"
+            autoComplete="email"
             required
           />
-          <input
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full rounded-md border px-3 py-2 bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-black dark:text-zinc-50"
+            placeholder="••••••••"
+            autoComplete="new-password"
             required
           />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-md bg-black text-white dark:bg-zinc-50 dark:text-black py-2 disabled:opacity-60"
-          >
-            {loading ? "Creating…" : "Create account"}
-          </button>
-        </form>
-        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-          Already have an account? <Link className="underline" href="/auth/login">Sign in</Link>
-        </p>
-        <div className="mt-4 flex items-center">
-          <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
-          <span className="mx-3 text-xs text-zinc-500 dark:text-zinc-400">OR</span>
-          <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
         </div>
-        <button
-          onClick={handleGithub}
-          disabled={loading}
-          className="mt-4 w-full rounded-md bg-[#24292e] text-white py-2 disabled:opacity-60"
-        >
-          {loading ? "Redirecting…" : "Continue with GitHub"}
-        </button>
+        <Button type="submit" disabled={loading} className="w-full">
+          {loading ? "Creating…" : "Create account"}
+        </Button>
+      </form>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Already have an account? <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/auth/login">Sign in</Link>
+      </p>
+      <div className="my-6 flex items-center gap-3">
+        <Separator className="flex-1" />
+        <span className="text-xs uppercase tracking-wide text-muted-foreground">or</span>
+        <Separator className="flex-1" />
       </div>
+      <Button
+        onClick={handleGithub}
+        disabled={loading}
+        variant="outline"
+        className="w-full"
+      >
+        <Github data-icon="github" className="size-4" />
+        {loading ? "Redirecting…" : "Continue with GitHub"}
+      </Button>
+    </div>
   );
 }

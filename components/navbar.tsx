@@ -27,10 +27,12 @@ import {
   Store,
   ShieldCheck,
   Shield,
+  type LucideIcon,
 } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSignOut } from "@/hooks/use-sign-out";
+import { useChatSocketContext } from "@/components/socket-provider";
 import { ModeToggle } from "./theme-toggle";
 
 function SearchBar({ onFocus }: { onFocus: (isFocused: boolean) => void }) {
@@ -42,7 +44,7 @@ function SearchBar({ onFocus }: { onFocus: (isFocused: boolean) => void }) {
     e.preventDefault();
     const params = new URLSearchParams();
     if (query.trim()) params.set("search", query.trim());
-    router.push(`/?${params.toString()}`);
+    router.push(`/browse?${params.toString()}`);
   }
 
   return (
@@ -66,6 +68,7 @@ function SearchBar({ onFocus }: { onFocus: (isFocused: boolean) => void }) {
 export function Navbar() {
   const pathname = usePathname();
   const { user, isPending, isAdmin } = useAuth();
+  const { totalUnread } = useChatSocketContext();
   const signOut = useSignOut();
   const [open, setOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -73,12 +76,12 @@ export function Navbar() {
 
   const isAuth = !!user;
 
-  const navLinks = [
-    { href: "/", label: "Home", icon: Search },
+  const navLinks: Array<{ href: string; label: string; icon: LucideIcon; badge?: number }> = [
+    { href: "/browse", label: "Browse", icon: Search },
     ...(isAuth
       ? [
         { href: "/profile/new", label: "Sell", icon: Plus },
-        { href: "/chat", label: "Chat", icon: MessageCircle },
+        { href: "/chat", label: "Chat", icon: MessageCircle, badge: totalUnread },
       ]
       : []),
   ];
@@ -112,9 +115,14 @@ export function Navbar() {
               size="sm"
               asChild
             >
-              <Link href={link.href}>
+              <Link href={link.href} className="relative">
                 <link.icon className="size-4" />
                 <span className="hidden lg:inline">{link.label}</span>
+                {link.badge ? (
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">
+                    {link.badge > 9 ? "9+" : link.badge}
+                  </span>
+                ) : null}
               </Link>
             </Button>
           ))}

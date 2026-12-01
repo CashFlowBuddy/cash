@@ -22,8 +22,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { updateListing, uploadListingImage, deletePicture } from "@/lib/api";
-import { LISTING_CATEGORIES, CATEGORY_LABELS, type Listing, type Picture } from "@/lib/types";
+import {
+  updateListing,
+  uploadListingImage,
+  deletePicture,
+  reorderPictures,
+} from "@/lib/api";
+import { useCategories } from "@/components/categories-provider";
+import type { Listing, Picture } from "@/lib/types";
+
+const NONE = "__none__";
 
 interface EditListingDialogProps {
   listing: Listing | null;
@@ -38,9 +46,11 @@ export function EditListingDialog({
   onOpenChange,
   onSaved,
 }: EditListingDialogProps) {
+  const { categories, loading: categoriesLoading } = useCategories();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [subcategoryId, setSubcategoryId] = useState("");
   const [price, setPrice] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -55,9 +65,15 @@ export function EditListingDialog({
     if (listing) {
       setTitle(listing.title);
       setDescription(listing.description);
-      setCategory(listing.category);
+      setCategoryId(listing.category?.id ?? "");
+      setSubcategoryId(listing.subcategory?.id ?? "");
+      // The form edits the asking price directly
       setPrice(String(listing.price));
-      setPictures(listing.pictures ?? []);
+      setPictures(
+        [...(listing.pictures ?? [])].sort(
+          (a, b) => (a.order ?? 0) - (b.order ?? 0),
+        ),
+      );
       setRemovedPictureIds([]);
       setNewFiles([]);
       setNewPreviews([]);
@@ -92,9 +108,28 @@ export function EditListingDialog({
     setNewPreviews((prev) => prev.filter((_, i) => i !== index));
   }
 
+  async function movePicture(index: number, direction: -1 | 1) {
+    if (!listing) return;
+    const target = index + direction;
+    if (target < 0 || target >= pictures.length) return;
+    const next = [...pictures];
+    [next[index], next[target]] = [next[target], next[index]];
+    setPictures(next);
+    try {
+      const ordered = await reorderPictures(
+        listing.id,
+        next.map((p) => p.id),
+      );
+      setPictures(ordered);
+    } catch (err) {
+      setPictures(listing.pictures ?? []);
+      toast.error(err instanceof Error ? err.message : "Failed to reorder pictures");
+    }
+  }
+
   async function handleSave() {
     if (!listing) return;
-    if (!title || !description || !category || !price) {
+    if (!title || !description || !categoryId || !price) {
       toast.error("Please fill in all fields");
       return;
     }
@@ -121,7 +156,8 @@ export function EditListingDialog({
       const updated = await updateListing(listing.id, {
         title,
         description,
-        category,
+        categoryId,
+        subcategoryId: subcategoryId || null,
         price: priceNum,
       });
 
@@ -166,20 +202,50 @@ export function EditListingDialog({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <Label>Category</Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a category" />
-              </SelectTrigger>
-              <SelectContent>
-                {LISTING_CATEGORIES.map((cat) => (
-                  <SelectItem key={cat} value={cat}>
-                    {CATEGORY_LABELS[cat]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Category</Label>
+              <Select
+                value={categoryId}
+                onValueChange={(value) => {
+                  setCategoryId(value);
+                  setSubcategoryId("");
+                }}
+                disabled={categoriesLoading}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      {cat.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Subcategory</Label>
+              <Select
+                value={subcategoryId}
+                onValueChange={(value) => setSubcategoryId(value === NONE ? "" : value)}
+                disabled={!categoryId}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Optional" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>None</SelectItem>
+                  {(categories.find((c) => c.id === categoryId)?.subcategories ?? []).map((sub) => (
+                    <SelectItem key={sub.id} value={sub.id}>
+                      {sub.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -197,8 +263,8 @@ export function EditListingDialog({
           <div className="space-y-2">
             <Label>Photos</Label>
             <div className="flex flex-wrap gap-3">
-              {pictures.map((pic) => (
-                <div key={pic.id} className="relative w-24 h-24">
+              {pictures.map((pic, index) => (
+                <div key={pic.id} className="group relative w-24 h-24">
                   <img
                     src={pic.url}
                     alt="listing"
@@ -211,6 +277,27 @@ export function EditListingDialog({
                   >
                     <X className="w-3 h-3" />
                   </button>
+                  <div className="absolute inset-x-0 bottom-0 flex justify-between bg-background/80 px-0.5 py-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => movePicture(index, -1)}
+                      disabled={index === 0}
+                      className="rounded px-1 text-xs disabled:opacity-30"
+                      aria-label="Move picture earlier"
+                    >
+                      ←
+                    </button>
+                    <span className="text-[10px] text-muted-foreground">{index === 0 ? "Cover" : index + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => movePicture(index, 1)}
+                      disabled={index === pictures.length - 1}
+                      className="rounded px-1 text-xs disabled:opacity-30"
+                      aria-label="Move picture later"
+                    >
+                      →
+                    </button>
+                  </div>
                 </div>
               ))}
 
