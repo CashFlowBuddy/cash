@@ -470,7 +470,7 @@ export default function ChatRoomPage() {
                   label="Report"
                   title={`Report ${otherUser?.name ?? "this chat"}`}
                   variant="icon"
-                  className="hidden sm:inline-flex"
+                  className="inline-flex"
                 />
               )}
               <Button

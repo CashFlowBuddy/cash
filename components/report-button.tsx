@@ -90,7 +90,7 @@ export function ReportButton({
     <>
       <Button
         type="button"
-        variant="outline"
+        variant={variant === "icon" ? "ghost" : "outline"}
         size={variant === "icon" ? "icon" : "lg"}
         className={className}
         onClick={handleClick}
