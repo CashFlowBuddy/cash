@@ -66,7 +66,7 @@ export interface Listing {
   acceptedOfferPrice?: number | null;
   /** Single source of truth for the asking price. */
   price: number;
-  /** The price before the most recent drop — powers the "was" strikethrough. */
+  /** The price before the most recent drop - powers the "was" strikethrough. */
   previousPrice?: number | null;
   priceChangedAt?: string | null;
   /** @deprecated old dual-price model; always null now. */

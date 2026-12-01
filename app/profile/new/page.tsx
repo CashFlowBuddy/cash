@@ -110,7 +110,7 @@ export default function NewListingPage() {
         </h1>
         <p className="text-muted-foreground">
           {published.draft
-            ? "Finish it whenever you like — it's waiting in your listings."
+            ? "Finish it whenever you like - it's waiting in your listings."
             : "Your listing is now in review. It will be publicly visible once an admin approves it."}
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">

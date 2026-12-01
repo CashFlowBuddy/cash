@@ -75,7 +75,7 @@ export function ReportButton({
         reason: reason.trim() || undefined,
       });
       toast.success(
-        "Thanks — our team will review this report and take action if needed.",
+        "Thanks - our team will review this report and take action if needed.",
       );
       setOpen(false);
       setReason("");

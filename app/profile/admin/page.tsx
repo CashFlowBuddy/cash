@@ -307,7 +307,7 @@ export default function AdminDashboard() {
     try {
       await updateListingStatusByAdmin(rejectTarget.id, "ARCHIVED", rejectReason.trim() || undefined);
       await Promise.all([loadListings(), loadPendingReviewCount()]);
-      toast.success("Listing archived — the seller will be notified");
+      toast.success("Listing archived - the seller will be notified");
       setRejectTarget(null);
       setRejectReason("");
     } catch (err) {
@@ -673,7 +673,7 @@ export default function AdminDashboard() {
                       </td>
                       <td className="m-3 line-clamp-2">{item.title}</td>
                       <td className="p-3">{item.user?.name ?? "Unknown"}</td>
-                      <td className="p-3">{item.category?.label ?? "—"}</td>
+                      <td className="p-3">{item.category?.label ?? "-"}</td>
                       <td className="p-3">{item.price} Ft</td>
                       <td className="p-3">
                         <StatusBadge status={item.status} />
@@ -1008,7 +1008,7 @@ export default function AdminDashboard() {
                         {entry.targetType}: {entry.targetId}
                       </td>
                       <td className="p-3 max-w-64 truncate text-muted-foreground" title={entry.detail ?? ""}>
-                        {entry.detail ?? "—"}
+                        {entry.detail ?? "-"}
                       </td>
                     </tr>
                   ))}

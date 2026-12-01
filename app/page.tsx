@@ -19,7 +19,7 @@ import type { Category, Listing } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "CashFlowBuddy — Buy and sell second-hand items",
+  title: "CashFlowBuddy - Buy and sell second-hand items",
   description:
     "A marketplace for buying and selling used items. Browse local listings, chat directly with sellers, and keep your favorites in one place.",
 };
@@ -79,7 +79,7 @@ export default async function LandingPage() {
 
   return (
     <main>
-      {/* Hero — fills the first screen */}
+      {/* Hero - fills the first screen */}
       <section className="border-b bg-gradient-to-b from-primary/5 to-background">
         <div className="mx-auto grid min-h-[calc(100dvh-57px)] max-w-7xl gap-10 px-4 py-16 lg:grid-cols-2 lg:items-center">
           <div className="space-y-6">
@@ -92,7 +92,7 @@ export default async function LandingPage() {
             </h1>
             <p className="max-w-md text-lg text-muted-foreground">
               Browse listings from people nearby, chat directly with sellers,
-              and save your favorites — all in one place.
+              and save your favorites - all in one place.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Button size="lg" asChild>
@@ -117,7 +117,7 @@ export default async function LandingPage() {
                 CashFlowBuddy
               </span>
             </div>
-            {/* App chrome: search + category chips — the product's own interface */}
+            {/* App chrome: search + category chips - the product's own interface */}
             <div className="space-y-3 border-b p-4">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -203,7 +203,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* How it works — one screen */}
+      {/* How it works - one screen */}
       <section className="border-b">
         <div className="mx-auto flex min-h-[calc(100dvh-57px)] max-w-7xl flex-col justify-center px-4 py-16">
           <h2 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
@@ -233,7 +233,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* Categories — one screen (hidden if the API is unreachable) */}
+      {/* Categories - one screen (hidden if the API is unreachable) */}
       {categories.length > 0 && (
         <section className="border-b">
           <div className="mx-auto flex min-h-[calc(100dvh-57px)] max-w-7xl flex-col justify-center px-4 py-16">
@@ -241,7 +241,7 @@ export default async function LandingPage() {
               Everything, sorted by category
             </h2>
             <p className="mt-3 max-w-md text-muted-foreground">
-              From electronics to toys and games — pick a category and start
+              From electronics to toys and games - pick a category and start
               browsing.
             </p>
             <div className="mt-10 flex max-w-3xl flex-wrap gap-3">
@@ -259,7 +259,7 @@ export default async function LandingPage() {
         </section>
       )}
 
-      {/* CTA — one screen */}
+      {/* CTA - one screen */}
       <section>
         <div className="mx-auto flex min-h-[calc(100dvh-57px)] max-w-7xl flex-col justify-center px-4 py-16">
           <div className="rounded-2xl border bg-primary/5 p-10 text-center md:p-16">

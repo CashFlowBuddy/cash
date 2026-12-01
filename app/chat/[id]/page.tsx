@@ -143,7 +143,7 @@ export default function ChatRoomPage() {
       } else if (offer.buyerId !== user?.id) {
         toast.success("A new offer arrived");
       }
-      // Own plain offers stay silent — the sender just created them
+      // Own plain offers stay silent - the sender just created them
     },
     [upsertOffer, user?.id],
   );
@@ -326,7 +326,7 @@ export default function ChatRoomPage() {
       setOffers((current) => current.map((o) => (o.id === updated.id ? updated : o)));
       toast.success(
         action === "accept"
-          ? "Offer accepted — agree on the handover in the chat"
+          ? "Offer accepted - agree on the handover in the chat"
           : "Offer declined",
       );
     } catch (err) {
@@ -392,7 +392,7 @@ export default function ChatRoomPage() {
     const myOffer = offer.buyerId === user?.id;
     const isCounter = offer.counteredById != null;
     if (isCounter) {
-      // The counteroffer binds the same buyer — they accept or decline it
+      // The counteroffer binds the same buyer - they accept or decline it
       return myOffer ? "accept" : "none";
     }
     return myOffer ? "withdraw" : "accept";
@@ -410,8 +410,8 @@ export default function ChatRoomPage() {
     <>
       <Card className="flex h-[calc(100dvh-7.5rem)] flex-col gap-0 py-0">
         {/* Header: who you're talking to */}
-        <CardHeader className="border-b px-4 py-3">
-          <div className="flex items-center gap-2">
+        <CardHeader className="px-4 py-3 gap-0">
+          <div className="flex items-center">
             <Button asChild type="button" variant="ghost" size="icon" className="md:hidden shrink-0">
               <Link href="/chat">
                 <ArrowLeft className="size-5" />
@@ -492,7 +492,7 @@ export default function ChatRoomPage() {
         {listing && (
           <Link
             href={`/${listing.url}`}
-            className="flex items-center gap-3 border-b bg-muted/40 px-4 py-2.5 transition-colors hover:bg-muted/70"
+            className="flex items-center gap-3 border-b bg-muted/40 px-4 py-2.5 transition-colors hover:bg-muted/70 border-t"
           >
             <div className="size-10 shrink-0 overflow-hidden rounded-md border bg-muted">
               {listingCover ? (
@@ -553,7 +553,7 @@ export default function ChatRoomPage() {
                 <p className="text-sm text-muted-foreground">No messages yet.</p>
                 <p className="text-xs text-muted-foreground">
                   {amBuyer
-                    ? "Ask about the item, condition, or pickup — or make an offer."
+                    ? "Ask about the item, condition, or pickup - or make an offer."
                     : "The buyer will see your replies here instantly."}
                 </p>
               </div>
@@ -953,7 +953,7 @@ export default function ChatRoomPage() {
                 <p className="text-sm text-muted-foreground">
                   {counterTarget.buyer?.name ?? "The buyer"} offered{" "}
                   {formatPrice(counterTarget.amount)}. Propose a different
-                  amount — the original offer is marked as countered.
+                  amount - the original offer is marked as countered.
                 </p>
               )}
               <div className="space-y-1.5 py-2">

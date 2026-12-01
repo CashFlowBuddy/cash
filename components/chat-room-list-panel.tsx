@@ -83,7 +83,7 @@ export function ChatRoomListPanel({ selectedRoomId, className }: ChatRoomListPan
     socket.on("roomUpdated", onRoomUpdated);
 
     // Brand-new conversations (a buyer contacting the seller for the first
-    // time) arrive through this event — prepend them to the list
+    // time) arrive through this event - prepend them to the list
     const onRoomCreated = (room: ChatRoom) => {
       setRooms((current) => {
         if (!current) return current;

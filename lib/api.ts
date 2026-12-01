@@ -2,6 +2,13 @@ import type { Listing, Picture, ChatRoom, PublicSeller, User, Message, Category,
 
 const BASE = "/api";
 
+/**
+ * URL-encode a path segment. Route params are user-controlled URLs, so they
+ * must never be interpolated raw into fetch paths (a crafted id could
+ * otherwise rewrite the request target).
+ */
+const seg = (v: string) => encodeURIComponent(v);
+
 async function request<T>(
   path: string,
   options?: RequestInit & { cookie?: string }
@@ -59,7 +66,7 @@ export function getSimilarListings(idOrUrl: string) {
 }
 
 export function renewListing(listingId: string) {
-  return request<Listing>(`/listings/${listingId}/renew`, { method: "POST" });
+  return request<Listing>(`/listings/${seg(listingId)}/renew`, { method: "POST" });
 }
 
 export function getCategories(cookie?: string) {
@@ -78,54 +85,54 @@ export function createCategory(data: { label: string; slug?: string; order?: num
 }
 
 export function updateCategory(id: string, data: { label?: string; order?: number; active?: boolean }) {
-  return request<Category>(`/categories/${id}`, {
+  return request<Category>(`/categories/${seg(id)}`, {
     method: "PATCH",
     body: JSON.stringify(data),
   });
 }
 
 export function reorderCategory(id: string, data: { order?: number; swapId?: string }) {
-  return request<{ ok: boolean }>(`/categories/${id}/reorder`, {
+  return request<{ ok: boolean }>(`/categories/${seg(id)}/reorder`, {
     method: "PATCH",
     body: JSON.stringify(data),
   });
 }
 
 export function deleteCategory(id: string) {
-  return request<{ ok: boolean }>(`/categories/${id}`, { method: "DELETE" });
+  return request<{ ok: boolean }>(`/categories/${seg(id)}`, { method: "DELETE" });
 }
 
 export function createSubcategory(categoryId: string, data: { label: string; slug?: string; order?: number }) {
-  return request<SubcategoryRef>(`/categories/${categoryId}/subcategories`, {
+  return request<SubcategoryRef>(`/categories/${seg(categoryId)}/subcategories`, {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 
 export function updateSubcategory(id: string, data: { label?: string; order?: number; active?: boolean }) {
-  return request<SubcategoryRef>(`/subcategories/${id}`, {
+  return request<SubcategoryRef>(`/subcategories/${seg(id)}`, {
     method: "PATCH",
     body: JSON.stringify(data),
   });
 }
 
 export function deleteSubcategory(id: string) {
-  return request<{ ok: boolean }>(`/subcategories/${id}`, { method: "DELETE" });
+  return request<{ ok: boolean }>(`/subcategories/${seg(id)}`, { method: "DELETE" });
 }
 
 export function getListing(id: string, cookie?: string) {
-  return request<Listing>(`/listings/${id}`, { cookie });
+  return request<Listing>(`/listings/${seg(id)}`, { cookie });
 }
 
 export function saveListing(listingId: string, cookie?: string) {
-  return request(`/listings/${listingId}/save`, {
+  return request(`/listings/${seg(listingId)}/save`, {
     method: "POST",
     cookie,
   });
 }
 
 export function unsaveListing(listingId: string, cookie?: string) {
-  return request(`/listings/${listingId}/save`, {
+  return request(`/listings/${seg(listingId)}/save`, {
     method: "DELETE",
     cookie,
   });
@@ -136,7 +143,7 @@ export function getSavedListings(cookie?: string) {
 }
 
 export function updateListing(listingId: string, data: Record<string, unknown>, cookie?: string) {
-  return request<Listing>(`/listings/${listingId}`, {
+  return request<Listing>(`/listings/${seg(listingId)}`, {
     method: "PATCH",
     body: JSON.stringify(data),
     cookie,
@@ -152,7 +159,7 @@ export function getMe(cookie?: string) {
 }
 
 export function getUserById(id: string, cookie?: string) {
-  return request<PublicSeller>(`/users/${id}`, { cookie });
+  return request<PublicSeller>(`/users/${seg(id)}`, { cookie });
 }
 
 export function getUsers(cookie?: string) {
@@ -160,7 +167,7 @@ export function getUsers(cookie?: string) {
 }
 
 export function updateUserRoleByAdmin(userId: string, role: "USER" | "ADMIN", cookie?: string) {
-  return request<User>(`/users/admin/${userId}`, {
+  return request<User>(`/users/admin/${seg(userId)}`, {
     method: "PATCH",
     body: JSON.stringify({ role }),
     cookie,
@@ -168,7 +175,7 @@ export function updateUserRoleByAdmin(userId: string, role: "USER" | "ADMIN", co
 }
 
 export function deleteUserByAdmin(userId: string, cookie?: string) {
-  return request<User>(`/users/admin/${userId}`, {
+  return request<User>(`/users/admin/${seg(userId)}`, {
     method: "DELETE",
     cookie,
   });
@@ -182,7 +189,7 @@ export function getAdminListings(params?: { status?: string; cookie?: string }) 
 }
 
 export function updateListingStatusByAdmin(listingId: string, status: string, statusReason?: string, cookie?: string) {
-  return request<Listing>(`/listings/${listingId}`, {
+  return request<Listing>(`/listings/${seg(listingId)}`, {
     method: "PATCH",
     body: JSON.stringify({ status, ...(statusReason ? { statusReason } : {}) }),
     cookie,
@@ -203,14 +210,14 @@ export function getAdminStats(cookie?: string) {
 // ─── Bans ─────────────────────────────────────────────────────
 
 export function banUser(userId: string, reason: string) {
-  return request<{ ok: boolean; listingsArchived: number }>(`/users/admin/${userId}/ban`, {
+  return request<{ ok: boolean; listingsArchived: number }>(`/users/admin/${seg(userId)}/ban`, {
     method: "POST",
     body: JSON.stringify({ reason }),
   });
 }
 
 export function unbanUser(userId: string) {
-  return request<{ ok: boolean }>(`/users/admin/${userId}/unban`, { method: "POST" });
+  return request<{ ok: boolean }>(`/users/admin/${seg(userId)}/unban`, { method: "POST" });
 }
 
 // ─── Reports ──────────────────────────────────────────────────
@@ -255,12 +262,12 @@ export function getAdminChatTranscript(roomId: string) {
 }
 
 export function getAdminReports(status?: string, cookie?: string) {
-  const qs = status && status !== "ALL" ? `?status=${status}` : "";
+  const qs = status && status !== "ALL" ? `?status=${encodeURIComponent(status)}` : "";
   return request<Report[]>(`/reports/admin${qs}`, { cookie });
 }
 
 export function resolveReport(id: string, status: "DISMISSED" | "ACTIONED", actionNote?: string) {
-  return request<Report>(`/reports/admin/${id}`, {
+  return request<Report>(`/reports/admin/${seg(id)}`, {
     method: "PATCH",
     body: JSON.stringify({ status, ...(actionNote ? { actionNote } : {}) }),
   });
@@ -280,18 +287,18 @@ export function makeOffer(chatRoomId: string, amount: number) {
 }
 
 export function respondToOffer(offerId: string, action: "accept" | "decline") {
-  return request<Offer>(`/offers/${offerId}/${action}`, { method: "POST" });
+  return request<Offer>(`/offers/${seg(offerId)}/${action}`, { method: "POST" });
 }
 
 export function counterOffer(offerId: string, amount: number) {
-  return request<Offer>(`/offers/${offerId}/counter`, {
+  return request<Offer>(`/offers/${seg(offerId)}/counter`, {
     method: "POST",
     body: JSON.stringify({ amount }),
   });
 }
 
 export function withdrawOffer(offerId: string) {
-  return request<Offer>(`/offers/${offerId}/withdraw`, { method: "POST" });
+  return request<Offer>(`/offers/${seg(offerId)}/withdraw`, { method: "POST" });
 }
 
 // ─── Audit log ────────────────────────────────────────────────
@@ -301,18 +308,18 @@ export function getAuditLog(limit = 100, cookie?: string) {
 }
 
 export function deleteListingByAdmin(listingId: string, cookie?: string) {
-  return request<Listing>(`/listings/${listingId}`, {
+  return request<Listing>(`/listings/${seg(listingId)}`, {
     method: "DELETE",
     cookie,
   });
 }
 
 export function updateUser(id: string, data: { name?: string }) {
-  return request<User>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+  return request<User>(`/users/${seg(id)}`, { method: "PATCH", body: JSON.stringify(data) });
 }
 
 export function deleteListing(listingId: string, cookie?: string) {
-  return request<Listing>(`/listings/${listingId}`, {
+  return request<Listing>(`/listings/${seg(listingId)}`, {
     method: 'DELETE',
     cookie,
   });
@@ -322,7 +329,7 @@ export function uploadAvatar(id: string, file: File) {
   const form = new FormData();
   form.append("file", file);
 
-  return request<User>(`/users/${id}/avatar`, {
+  return request<User>(`/users/${seg(id)}/avatar`, {
     method: "POST",
     body: form,
     headers: {},          // let browser set multipart boundary
@@ -351,11 +358,11 @@ export function reorderPictures(listingId: string, orderedIds: string[]) {
 }
 
 export function getUserOnline(userId: string) {
-  return request<{ online: boolean }>(`/users/${userId}/online`);
+  return request<{ online: boolean }>(`/users/${seg(userId)}/online`);
 }
 
 export function getUserResponseTime(userId: string) {
-  return request<{ label: string | null }>(`/users/${userId}/response-time`);
+  return request<{ label: string | null }>(`/users/${seg(userId)}/response-time`);
 }
 
 export function uploadListingImage(listingId: string, file: File) {
@@ -371,7 +378,7 @@ export function uploadListingImage(listingId: string, file: File) {
 }
 
 export function deletePicture(pictureId: string) {
-  return request<Picture>(`/pictures/${pictureId}`, { method: "DELETE" });
+  return request<Picture>(`/pictures/${seg(pictureId)}`, { method: "DELETE" });
 }
 
 export function createChatRoom(listingId: string, cookie?: string) {
@@ -387,5 +394,5 @@ export function getChatRooms(cookie?: string) {
 }
 
 export function getMessageHistory(chatRoomId: string, cookie?: string) {
-  return request<Message[]>(`/chat-rooms/${chatRoomId}/messages`, { cookie });
+  return request<Message[]>(`/chat-rooms/${seg(chatRoomId)}/messages`, { cookie });
 }

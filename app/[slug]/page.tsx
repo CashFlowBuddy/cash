@@ -176,7 +176,7 @@ export default function ListingPage() {
     try {
       const updated = await renewListing(listing.id);
       setListing(updated);
-      toast.success("Listing renewed — it's back at the top");
+      toast.success("Listing renewed - it's back at the top");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not renew listing");
     } finally {
@@ -281,6 +281,10 @@ export default function ListingPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
+          // JSON.stringify does not escape "</script>", so user-controlled
+          // title/description could break out of the script element and
+          // inject HTML. Escape the angle brackets and line separators that
+          // matter inside embedded script contexts.
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Product",
@@ -299,7 +303,7 @@ export default function ListingPage() {
                   ? "https://schema.org/InStock"
                   : "https://schema.org/OutOfStock",
             },
-          }),
+          }).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/[\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")),
         }}
       />
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
@@ -430,7 +434,7 @@ export default function ListingPage() {
                       )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    This is your accepted offer — pay this amount in the handover.
+                    This is your accepted offer - pay this amount in the handover.
                   </p>
                 </>
               ) : (
@@ -502,6 +506,7 @@ export default function ListingPage() {
                   targetId={listing.id}
                   label="Report listing"
                   title="Report this listing"
+                  className="w-full"
                 />
               )}
               <Button
