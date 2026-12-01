@@ -76,6 +76,15 @@ function daySeparatorLabel(date: Date): string {
   });
 }
 
+/**
+ * Canonical message identity — author + creation time. Stable across
+ * payload shapes (socket rows carry an id, history rows may not), so
+ * dedupe and React keys never collide.
+ */
+function messageKey(message: Message): string {
+  return `${message.byUserId}-${message.createdAt}`;
+}
+
 export default function ChatRoomPage() {
   const params = useParams<{ id: string }>();
   const roomId = params?.id;
@@ -87,6 +96,9 @@ export default function ChatRoomPage() {
   const [sending, setSending] = useState(false);
   const [messageText, setMessageText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [hasMoreMessages, setHasMoreMessages] = useState(false);
+  const [oldestCursor, setOldestCursor] = useState<string | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const [room, setRoom] = useState<ChatRoom | null>(null);
   const [typingUserName, setTypingUserName] = useState("");
   const [otherUserOnline, setOtherUserOnline] = useState(false);
@@ -103,18 +115,92 @@ export default function ChatRoomPage() {
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  /** Mount order of each message within its loaded batch — powers the stagger. */
+  const batchRef = useRef<Map<string, number>>(new Map());
+
+  const registerBatch = useCallback((messages: Message[]) => {
+    messages.forEach((message, index) => {
+      batchRef.current.set(messageKey(message), index);
+    });
+  }, []);
 
   const scrollToBottom = useCallback(() => {
     if (!messagesEndRef.current) return;
     messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
   }, []);
 
+  /** Fetches the previous page of messages, preserving scroll position. */
+  const loadOlderMessages = useCallback(async () => {
+    if (!roomId || !oldestCursor || loadingOlder) return;
+    const container = scrollRef.current;
+    const previousHeight = container?.scrollHeight ?? 0;
+
+    setLoadingOlder(true);
+    try {
+      const older = await getMessageHistory(roomId, {
+        before: oldestCursor,
+        limit: 50,
+      });
+      if (older?.messages && older.messages.length > 0) {
+        registerBatch(older.messages);
+        setMessages((current) => [...older.messages, ...current]);
+        setOldestCursor(older.oldestCursor);
+        setHasMoreMessages(older.hasMore);
+      } else {
+        setHasMoreMessages(false);
+      }
+      // Keep the viewport anchored to the same messages after prepending
+      requestAnimationFrame(() => {
+        if (container) {
+          container.scrollTop += container.scrollHeight - previousHeight;
+        }
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load earlier messages");
+    } finally {
+      setLoadingOlder(false);
+    }
+  }, [roomId, oldestCursor, loadingOlder]);
+
+  /** Auto-load when the user scrolls near the top… */
+  const handleScroll = useCallback(() => {
+    const container = scrollRef.current;
+    if (!container || loadingOlder || !hasMoreMessages) return;
+    if (container.scrollTop < 120) {
+      loadOlderMessages();
+    }
+  }, [loadingOlder, hasMoreMessages, loadOlderMessages]);
+
+  /** …and auto-fill when the history is too short to scroll at all. */
+  useEffect(() => {
+    if (loading || !hasMoreMessages) return;
+    const container = scrollRef.current;
+    if (container && container.scrollHeight <= container.clientHeight + 40) {
+      loadOlderMessages();
+    }
+  }, [messages, hasMoreMessages, loading, loadOlderMessages]);
+
   const onMessageHistory = useCallback((history: Message[]) => {
-    setMessages(history);
-  }, []);
+    // The socket re-sends the latest page on every join/reconnect — merge it
+    // with what we have (including older pages loaded via pagination)
+    setMessages((current) => {
+      const seen = new Set(current.map(messageKey));
+      const fresh = history.filter((m) => !seen.has(messageKey(m)));
+      if (fresh.length === 0) return current;
+      registerBatch(fresh);
+      return [...current, ...fresh].sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+    });
+  }, [registerBatch]);
 
   const onNewMessage = useCallback((incomingMessage: Message) => {
-    setMessages((currentMessages) => [...currentMessages, incomingMessage]);
+    batchRef.current.set(messageKey(incomingMessage), 0);
+    setMessages((current) => {
+      const seen = new Set(current.map(messageKey));
+      if (seen.has(messageKey(incomingMessage))) return current;
+      return [...current, incomingMessage];
+    });
   }, []);
 
   const onUserTyping = useCallback(
@@ -174,7 +260,11 @@ export default function ChatRoomPage() {
   useEffect(() => {
     if (isPending || !user || !roomId) return;
 
-    Promise.all([getChatRooms(), getMessageHistory(roomId), getOffers(roomId)])
+    Promise.all([
+      getChatRooms(),
+      getMessageHistory(roomId),
+      getOffers(roomId),
+    ])
       .then(([rooms, history, roomOffers]) => {
         const foundRoom = rooms.find((candidateRoom) => candidateRoom.id === roomId) ?? null;
         if (!foundRoom) {
@@ -184,8 +274,27 @@ export default function ChatRoomPage() {
         }
 
         setRoom(foundRoom);
-        setMessages(history);
+        // Defensive against an outdated backend still returning a bare array
+        const historyMessages = Array.isArray(history?.messages)
+          ? history.messages
+          : Array.isArray(history)
+            ? (history as unknown as Message[])
+            : [];
+        setMessages(historyMessages);
+        registerBatch(historyMessages);
+        setHasMoreMessages(history?.hasMore ?? false);
+        setOldestCursor(history?.oldestCursor ?? null);
         setOffers(roomOffers);
+        // Initial open: land on the newest message instantly (before any
+        // "scroll only when near bottom" logic applies)
+        if (historyMessages.length > 0) {
+          requestAnimationFrame(() => {
+            const container = scrollRef.current;
+            if (container) {
+              container.scrollTop = container.scrollHeight;
+            }
+          });
+        }
       })
       .catch((err) => {
         toast.error(err instanceof Error ? err.message : "Failed to load chat room");
@@ -222,15 +331,28 @@ export default function ChatRoomPage() {
     };
   }, [roomId, user, joinRoom, leaveRoom]);
 
+  // Auto-scroll to the newest message only when the user is already near
+  // the bottom — never when they're reading older history (prevents the
+  // jump-to-bottom when prepending pages or receiving messages mid-scroll).
   useEffect(() => {
-    scrollToBottom();
+    const container = scrollRef.current;
+    if (!container) return;
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+    if (distanceFromBottom < 150) {
+      scrollToBottom();
+    }
   }, [messages, scrollToBottom]);
 
   const otherUser = useMemo(() => {
     return room?.users?.find((roomUser) => roomUser.id !== user?.id) ?? null;
   }, [room, user?.id]);
 
-  const amBuyer = Boolean(room && user && otherUserId && user.id !== otherUserId);
+  // "Can make offers" = not the listing owner. The room payload carries the
+  // owner id, so the seller correctly sees no offer buttons.
+  const amBuyer = Boolean(
+    room && user && room.forListing && user.id !== room.forListing.userId,
+  );
 
   const listing = room?.forListing ?? null;
   const listingCover = listing?.pictures?.[0]?.url;
@@ -543,7 +665,11 @@ export default function ChatRoomPage() {
 
         {/* Messages + offers, merged chronologically */}
         <CardContent className="flex min-h-0 flex-1 flex-col p-0">
-          <div ref={scrollRef} className="flex-1 space-y-2 overflow-y-auto px-4 py-4">
+          <div
+            ref={scrollRef}
+            className="flex-1 space-y-2 overflow-y-auto px-4 py-4"
+            onScroll={handleScroll}
+          >
             {loading ? (
               <div className="flex h-full items-center justify-center">
                 <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -575,7 +701,7 @@ export default function ChatRoomPage() {
                     <div
                       key={offer.id}
                       data-offer-id={offer.id}
-                      className="flex justify-center"
+                      className="message-in flex justify-center"
                     >
                       <div className="w-full max-w-sm rounded-xl border-2 border-primary/25 bg-primary/5 p-3">
                         <div className="flex items-center justify-between gap-2">
@@ -671,7 +797,7 @@ export default function ChatRoomPage() {
                   new Date(previousEvent.at).toDateString() !== at.toDateString();
 
                 return (
-                  <Fragment key={message.id ?? `${message.createdAt}-${event.at}`}>
+                  <Fragment key={messageKey(message)}>
                     {showDate && (
                       <div className="flex justify-center py-2">
                         <span className="rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground">
@@ -680,9 +806,15 @@ export default function ChatRoomPage() {
                       </div>
                     )}
                     <div
-                      className={`flex ${
+                      className={`message-in flex ${
                         message.byUserId === user.id ? "justify-end" : "justify-start"
                       }`}
+                      style={{
+                        animationDelay: `${Math.min(
+                          (batchRef.current.get(messageKey(message)) ?? 0) * 25,
+                          250,
+                        )}ms`,
+                      }}
                     >
                       <div
                         className={`max-w-[85%] px-3 py-2 sm:max-w-[70%] ${

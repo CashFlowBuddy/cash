@@ -393,6 +393,20 @@ export function getChatRooms(cookie?: string) {
   return request<ChatRoom[]>("/chat-rooms", { cookie });
 }
 
-export function getMessageHistory(chatRoomId: string, cookie?: string) {
-  return request<Message[]>(`/chat-rooms/${seg(chatRoomId)}/messages`, { cookie });
+export function getMessageHistory(
+  chatRoomId: string,
+  opts?: { before?: string; limit?: number },
+  cookie?: string,
+) {
+  const qs = new URLSearchParams();
+  if (opts?.before) qs.set("before", opts.before);
+  if (opts?.limit) qs.set("limit", String(opts.limit));
+  const query = qs.toString() ? `?${qs}` : "";
+  return request<{
+    messages: Message[];
+    hasMore: boolean;
+    oldestCursor: string | null;
+  }>(`/chat-rooms/${seg(chatRoomId)}/messages${query}`, {
+    cookie,
+  });
 }
