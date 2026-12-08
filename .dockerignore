@@ -5,3 +5,11 @@ npm-debug.log
 README.md
 .next
 .git
+.env.local
+.env.*.local
+docs
+shots
+library
+.taste-scripts
+.taste-skill
+assets
