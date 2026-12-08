@@ -1,8 +1,12 @@
-# Base image (Debian/glibc so the traced sharp binaries match the distroless
-# runtime below; Alpine/musl would break them).
-FROM node:22-bookworm-slim AS base
+# Pinned to the Node release that contains the fixes for the scanner's CVEs.
+# Bump this tag deliberately and rebuild with `--pull` when a new patch lands.
+# Alpine, not Debian: it removes the distroless Debian libssl3/libc6 findings.
+FROM node:22.23.5-alpine3.25 AS base
 
 WORKDIR /app
+
+# Install libc6-compat for SWC / native Next.js dependencies on Alpine
+RUN apk add --no-cache libc6-compat
 
 # Enable pnpm via Corepack
 ENV COREPACK_ENABLE_AUTO_PIN=0
@@ -22,8 +26,8 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
-# --- Runner stage (minimal distroless image, no shell, no package manager) ---
-FROM gcr.io/distroless/nodejs22-debian12 AS runner
+# --- Runner stage (minimal image size) ---
+FROM node:22.23.5-alpine3.25 AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -31,15 +35,17 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
+# Don't run production app as root user
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
 # Automatically leverage standalone output traces (reduce image size to ~100MB)
 # Requires `output: 'standalone'` in next.config.ts
-COPY --from=builder --chown=nonroot:nonroot /app/.next/standalone ./
-COPY --from=builder --chown=nonroot:nonroot /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Don't run production app as root user
-USER nonroot
+USER nextjs
 
 EXPOSE 3000
 
-# Distroless' entrypoint is node, so no "node" prefix here.
-CMD ["server.js"]
+CMD ["node", "server.js"]
